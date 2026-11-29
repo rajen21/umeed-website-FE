@@ -26,7 +26,7 @@ export const sendApprovalEmail = async (
 };
 
 export const sendVolunteerEmail = async (payload: VolunteerEmailPayload) => {
-  const response = await apiClient.post("/volunteers/send-email", payload, {
+  const response = await apiClient.post("/notification/send-email", payload, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
