@@ -142,7 +142,7 @@ export default function ApplicationsPage() {
           console.error("Email send error:", error);
           toast({
             title: "Email Sending Failed",
-            description: `Attempted to send to: '${variables.app.email}'. Error: ${"11  "+error?.text +" -- "+ error?.message || "Unknown error"}.`,
+            description: `Attempted to send to: '${variables.app.email}'. Error: ${error?.text || error?.message || "Unknown error"}.`,
             variant: "destructive"
           });
         }
