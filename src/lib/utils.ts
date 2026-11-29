@@ -38,5 +38,8 @@ export async function runInBatches<T>(
 export function isAxiosNetworkError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const err = error as { code?: string; message?: string; response?: unknown };
-  return !err.response && (err.code === "ERR_NETWORK" || err.message === "Network Error");
+  return (
+    !err.response &&
+    (err.code === "ERR_NETWORK" || err.message === "Network Error")
+  );
 }

@@ -15,8 +15,14 @@ export const exportToExcel = async () => {
       applicationsApi.getAll(),
     ]);
 
-    const volunteers = sortByName(volunteersRaw, (v: { name?: string }) => v.name);
-    const students = sortByName(studentsRaw, (s: { full_name?: string }) => s.full_name);
+    const volunteers = sortByName(
+      volunteersRaw,
+      (v: { name?: string }) => v.name,
+    );
+    const students = sortByName(
+      studentsRaw,
+      (s: { full_name?: string }) => s.full_name,
+    );
     const applications = sortByName(
       applicationsRaw,
       (a: { full_name?: string }) => a.full_name,
@@ -73,8 +79,14 @@ export const exportToPDF = async () => {
       studentsApi.getAll(),
     ]);
 
-    const volunteers = sortByName(volunteersRaw, (v: { name?: string }) => v.name);
-    const students = sortByName(studentsRaw, (s: { full_name?: string }) => s.full_name);
+    const volunteers = sortByName(
+      volunteersRaw,
+      (v: { name?: string }) => v.name,
+    );
+    const students = sortByName(
+      studentsRaw,
+      (s: { full_name?: string }) => s.full_name,
+    );
 
     let finalY = 40;
 

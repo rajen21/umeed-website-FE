@@ -140,14 +140,13 @@ async function saveWithBulkFallback<T extends { status: string }>(
     await bulk(session_id, changes);
     return;
   } catch (error: unknown) {
-    const status = (error as { response?: { status?: number } }).response?.status;
+    const status = (error as { response?: { status?: number } }).response
+      ?.status;
     // Older API without /bulk — fall back to small batched single marks
     if (status !== 404 && status !== 405) throw error;
   }
 
-  await runInBatches(changes, 6, (record) =>
-    single({ ...record, session_id }),
-  );
+  await runInBatches(changes, 6, (record) => single({ ...record, session_id }));
 }
 
 export async function saveStudentSessionAttendance(
