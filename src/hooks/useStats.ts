@@ -407,7 +407,10 @@ export function useSessionDetailedRSVPs(sessionId: string | null) {
       const { data } = await apiClient.get("/session_rsvps", {
         params: { session_id: sessionId },
       });
-      return sortByName((data as any[]) || [], (rsvp: any) => rsvp.volunteers?.name);
+      return sortByName(
+        (data as any[]) || [],
+        (rsvp: any) => rsvp.volunteers?.name,
+      );
     },
   });
 }

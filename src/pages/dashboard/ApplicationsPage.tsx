@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { authService } from "../../lib/api";
 import { applicationsApi } from "../../services/applicationsApi";
-import { volunteersApi } from "../../services/volunteersApi";
+// import { volunteersApi } from "../../services/volunteersApi";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
 import { Badge } from "../../components/ui/badge";
@@ -11,7 +11,7 @@ import { useToast } from "../../hooks/use-toast";
 import { format } from "date-fns";
 import { Input } from "../../components/ui/input";
 import { Eye } from "lucide-react";
-import { getLoginLink, sendApprovalEmail, updateApplicationStatusInSheet } from "../../services/emailService";
+import { getLoginLink, sendVolunteerEmail, updateApplicationStatusInSheet } from "../../services/emailService";
 import {
   Dialog,
   DialogContent,
@@ -51,6 +51,7 @@ function parseArrayField(value: unknown): string[] {
   return [];
 }
 
+
 export default function ApplicationsPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -75,7 +76,7 @@ export default function ApplicationsPage() {
 
       // 2. If Approved, create volunteer profile + auth account
       if (payload.status === "approved") {
-        const { data: authData, error: authError } = await authService.register(
+        const { error: authError } = await authService.register(
           payload.app.email,
           "umeed@123",
           payload.app.full_name,
@@ -85,26 +86,26 @@ export default function ApplicationsPage() {
           console.warn("User creation warning (may already exist):", authError.message);
         }
 
-        const existing = await volunteersApi.getAll({ email: payload.app.email });
-        if (!existing.length) {
-          await volunteersApi.create({
-            name: payload.app.full_name,
-            email: payload.app.email,
-            phone: payload.app.phone ?? undefined,
-            age: payload.app.age ?? undefined,
-            gender: payload.app.gender ?? undefined,
-            address: payload.app.address ?? undefined,
-            occupation: payload.app.occupation ?? undefined,
-            availability: payload.app.availability ?? undefined,
-            skills: payload.app.skills_subjects as any,
-            preferred_languages: payload.app.preferred_languages as any,
-            status: "pending",
-            joined_at: new Date().toISOString(),
-            user_id: authData?.user?.id,
-          } as any);
-        } else if (authData?.user?.id) {
-          await volunteersApi.update(existing[0].id, { user_id: authData.user.id } as any);
-        }
+        // const existing = await volunteersApi.getAll({ email: payload.app.email });
+        // if (!existing.length) {
+        //   await volunteersApi.create({
+        //     name: payload.app.full_name,
+        //     email: payload.app.email,
+        //     phone: payload.app.phone ?? undefined,
+        //     age: payload.app.age ?? undefined,
+        //     gender: payload.app.gender ?? undefined,
+        //     address: payload.app.address ?? undefined,
+        //     occupation: payload.app.occupation ?? undefined,
+        //     availability: payload.app.availability ?? undefined,
+        //     skills: payload.app.skills_subjects as any,
+        //     preferred_languages: payload.app.preferred_languages as any,
+        //     status: "pending",
+        //     joined_at: new Date().toISOString(),
+        //     user_id: authData?.user?.id,
+        //   } as any);
+        // } else if (authData?.user?.id) {
+        //   await volunteersApi.update(existing[0].id, { user_id: authData.user.id } as any);
+        // }
       }
     },
     onSuccess: async (_, variables) => {
@@ -117,11 +118,12 @@ export default function ApplicationsPage() {
 
         // Send email via Google Apps Script
         try {
-          const emailResult = await sendApprovalEmail(
-            variables.app.email,
-            variables.app.full_name,
-            loginLink
-          );
+          // const emailResult = await sendApprovalEmail(
+          //   variables.app.email,
+          //   variables.app.full_name,
+          //   loginLink
+          // );
+          await sendVolunteerEmail({ loginLink, tempPassword: "umeed@123", toEmail: variables.app.email, toName: variables.app.full_name })
 
           toast({
             title: "Application Approved",
@@ -131,7 +133,7 @@ export default function ApplicationsPage() {
                   ✅ Volunteer Profile Created
                 </span>
                 <span className="flex items-center gap-2">
-                  📧 Email sent to {emailResult.response?.sentTo || variables.app.email}
+                  📧 Email sent to {variables.app.email}
                 </span>
               </div>
             ),

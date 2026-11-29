@@ -1,4 +1,4 @@
-import { getLoginLink, sendApprovalEmail } from "../../services/emailService";
+import { getLoginLink, sendVolunteerEmail } from "../../services/emailService";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { authService } from "../../lib/api";
@@ -255,7 +255,8 @@ export default function VolunteersPage() {
       // 3. Send welcome email
       try {
         const loginLink = getLoginLink();
-        await sendApprovalEmail(payload.email, payload.name, loginLink);
+        // await sendApprovalEmail(payload.email, payload.name, loginLink);
+        await sendVolunteerEmail({loginLink, tempPassword: "umeed@123", toEmail:payload.email, toName:payload.name})
         toast({ title: "Volunteer account created & email sent" });
       } catch (emailError) {
         console.error("Failed to send email", emailError);

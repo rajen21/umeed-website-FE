@@ -1,6 +1,13 @@
+import apiClient from "../lib/apiClient";
 import { callAppsScript, callAppsScriptSafe } from "./appsScriptService";
 
 export const getLoginLink = () => `${window.location.origin}/login`;
+interface VolunteerEmailPayload {
+  toEmail: string;
+  toName: string;
+  loginLink: string;
+  tempPassword: string;
+}
 
 export const sendApprovalEmail = async (
   toEmail: string,
@@ -16,6 +23,21 @@ export const sendApprovalEmail = async (
     tempPassword,
   });
   return { status: "success", response: result };
+};
+
+export const sendVolunteerEmail = async (payload: VolunteerEmailPayload) => {
+  const response = await apiClient.post("/volunteers/send-email", payload, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.data) {
+    throw new Error(response.data || "Failed to send volunteer email");
+  }
+
+  return response;
 };
 
 export interface ApplicationSheetPayload {

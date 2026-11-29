@@ -44,11 +44,24 @@ function callViaJsonp(
     }, 30000);
 
     window[callbackName] = (data: AppsScriptResponse) => {
+      console.log("Apps Script response:", data);
       cleanup();
       resolve(data);
     };
 
-    script.onerror = () => {
+    script.onload = () => {
+      console.log("JSONP script loaded successfully");
+
+      if (typeof window[callbackName] !== "function") {
+        cleanup();
+        reject(new Error("Script loaded but callback was not executed"));
+      }
+    };
+
+    script.onerror = (event) => {
+      console.error("JSONP script loading failed:", event);
+      console.error("Request URL:", script.src);
+
       cleanup();
       reject(new Error("Failed to reach Apps Script"));
     };
@@ -58,7 +71,11 @@ function callViaJsonp(
       ...payload,
       callback: callbackName,
     });
+
     script.src = `${appsScriptConfig.url}?${searchParams.toString()}`;
+
+    console.log("JSONP request URL:", script.src);
+
     document.body.appendChild(script);
   });
 }
