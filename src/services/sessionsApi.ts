@@ -23,4 +23,6 @@ export const sessionsApi = {
 
   remove: (id: string) =>
     apiClient.delete(`/sessions/${id}`).then((r) => r.data),
+  getUpcomingSessionWithRsvp: () =>
+    apiClient.get("/sessions/get-latest-session-details").then((r) => r.data),
 };

@@ -91,7 +91,11 @@ export default function SessionsPage() {
   const filteredSessions = useMemo(() => {
     if (!sessions) return [];
     const q = search.toLowerCase();
-    return sessions.filter(
+    const mappedSession = sessions.map(s=>{
+      const yesCount = s.session_rsvps.filter((rsvp:{response: 'yes'|'no'}) => rsvp.response === 'yes')?.length
+      return {...s, yes: yesCount}
+    })
+    return mappedSession.filter(
       (s) =>
         s.title?.toLowerCase().includes(q) ||
         s.session_date.toLowerCase().includes(q) ||
@@ -163,7 +167,7 @@ export default function SessionsPage() {
                         <TableCell>
                           {session.rsvp_enabled ? (
                             <div className="flex gap-2">
-                              <span className="text-green-600 font-medium">{session.session_rsvps?.[0]?.count || 0} Yes</span>
+                              <span className="text-green-600 font-medium">{session.yes || 0} Yes</span>
                             </div>
                           ) : (
                             <span className="text-muted-foreground text-xs">Disabled</span>
