@@ -1,11 +1,11 @@
-import { volunteersApi } from "../services/volunteersApi";
-import { studentsApi } from "../services/studentsApi";
-import { applicationsApi } from "../services/applicationsApi";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import { format } from "date-fns";
-import { sortByName } from "./utils";
+import { volunteersApi } from '../services/volunteersApi';
+import { studentsApi } from '../services/studentsApi';
+import { applicationsApi } from '../services/applicationsApi';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { format } from 'date-fns';
+import { sortByName } from './utils';
 
 export const exportToExcel = async () => {
   try {
@@ -34,31 +34,31 @@ export const exportToExcel = async () => {
       XLSX.utils.book_append_sheet(
         wb,
         XLSX.utils.json_to_sheet(volunteers),
-        "Volunteers",
+        'Volunteers',
       );
     }
     if (students.length) {
       XLSX.utils.book_append_sheet(
         wb,
         XLSX.utils.json_to_sheet(students),
-        "Students",
+        'Students',
       );
     }
     if (applications.length) {
       XLSX.utils.book_append_sheet(
         wb,
         XLSX.utils.json_to_sheet(applications),
-        "Applications",
+        'Applications',
       );
     }
 
     XLSX.writeFile(
       wb,
-      `umeed_data_export_${format(new Date(), "yyyy-MM-dd")}.xlsx`,
+      `umeed_data_export_${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
     );
     return { success: true };
   } catch (error) {
-    console.error("Export failed:", error);
+    console.error('Export failed:', error);
     return { success: false, error };
   }
 };
@@ -66,11 +66,11 @@ export const exportToExcel = async () => {
 export const exportToPDF = async () => {
   try {
     const doc = new jsPDF();
-    const date = format(new Date(), "yyyy-MM-dd");
+    const date = format(new Date(), 'yyyy-MM-dd');
 
     // Header
     doc.setFontSize(20);
-    doc.text("UMEED Children Foundation - Data Report", 14, 22);
+    doc.text('UMEED Children Foundation - Data Report', 14, 22);
     doc.setFontSize(11);
     doc.text(`Generated on: ${date}`, 14, 30);
 
@@ -98,15 +98,15 @@ export const exportToPDF = async () => {
       const volData = volunteers.map((v: any) => [
         v.name,
         v.email,
-        v.phone || "-",
+        v.phone || '-',
         v.status,
       ]);
 
       autoTable(doc, {
         startY: finalY + 5,
-        head: [["Name", "Email", "Phone", "Status"]],
+        head: [['Name', 'Email', 'Phone', 'Status']],
         body: volData,
-        theme: "grid",
+        theme: 'grid',
         headStyles: { fillColor: [41, 128, 185] },
       });
 
@@ -126,16 +126,16 @@ export const exportToPDF = async () => {
 
       const studData = students.map((s: any) => [
         s.full_name,
-        s.class_grade || "-",
-        s.school_name || "-",
+        s.class_grade || '-',
+        s.school_name || '-',
         s.status,
       ]);
 
       autoTable(doc, {
         startY: finalY + 5,
-        head: [["Name", "Class", "School", "Status"]],
+        head: [['Name', 'Class', 'School', 'Status']],
         body: studData,
-        theme: "grid",
+        theme: 'grid',
         headStyles: { fillColor: [230, 126, 34] },
       });
     }
@@ -143,7 +143,7 @@ export const exportToPDF = async () => {
     doc.save(`umeed_report_${date}.pdf`);
     return { success: true };
   } catch (error) {
-    console.error("PDF Export failed:", error);
+    console.error('PDF Export failed:', error);
     return { success: false, error };
   }
 };

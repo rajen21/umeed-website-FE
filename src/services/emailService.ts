@@ -1,5 +1,5 @@
-import apiClient from "../lib/apiClient";
-import { callAppsScript, callAppsScriptSafe } from "./appsScriptService";
+import apiClient from '../lib/apiClient';
+import { callAppsScript, callAppsScriptSafe } from './appsScriptService';
 
 export const getLoginLink = () => `${window.location.origin}/login`;
 interface VolunteerEmailPayload {
@@ -13,28 +13,28 @@ export const sendApprovalEmail = async (
   toEmail: string,
   toName: string,
   loginLink: string,
-  tempPassword = "umeed@123",
+  tempPassword = 'umeed@123',
 ) => {
   const result = await callAppsScript({
-    action: "send",
+    action: 'send',
     toEmail,
     toName,
     loginLink,
     tempPassword,
   });
-  return { status: "success", response: result };
+  return { status: 'success', response: result };
 };
 
 export const sendVolunteerEmail = async (payload: VolunteerEmailPayload) => {
-  const response = await apiClient.post("/notification/send-email", payload, {
-    method: "POST",
+  const response = await apiClient.post('/notification/send-email', payload, {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
   });
 
   if (!response.data) {
-    throw new Error(response.data || "Failed to send volunteer email");
+    throw new Error(response.data || 'Failed to send volunteer email');
   }
 
   return response;
@@ -58,21 +58,21 @@ export interface ApplicationSheetPayload {
 
 export const logApplicationToSheet = (data: ApplicationSheetPayload) =>
   callAppsScriptSafe({
-    action: "logApplication",
+    action: 'logApplication',
     timestamp: new Date().toISOString(),
     applicationId: data.applicationId,
     fullName: data.fullName,
     email: data.email,
-    phone: data.phone || "",
-    age: data.age != null ? String(data.age) : "",
-    gender: data.gender || "",
-    address: data.address || "",
-    occupation: data.occupation || "",
-    skills: data.skills || "",
-    languages: data.languages || "",
-    availability: data.availability || "",
-    motivation: data.motivation || "",
-    status: data.status || "pending",
+    phone: data.phone || '',
+    age: data.age != null ? String(data.age) : '',
+    gender: data.gender || '',
+    address: data.address || '',
+    occupation: data.occupation || '',
+    skills: data.skills || '',
+    languages: data.languages || '',
+    availability: data.availability || '',
+    motivation: data.motivation || '',
+    status: data.status || 'pending',
   });
 
 export const updateApplicationStatusInSheet = (
@@ -80,7 +80,7 @@ export const updateApplicationStatusInSheet = (
   status: string,
 ) =>
   callAppsScriptSafe({
-    action: "updateApplication",
+    action: 'updateApplication',
     applicationId,
     status,
   });

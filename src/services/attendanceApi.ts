@@ -1,13 +1,29 @@
-import apiClient from "../lib/apiClient";
-import { runInBatches } from "../lib/utils";
+import apiClient from '../lib/apiClient';
+import { runInBatches } from '../lib/utils';
 
 export interface AttendanceRecord {
   id: string;
-  status: "present" | "absent" | "late" | "excused";
+  status: 'present' | 'absent' | 'late' | 'excused';
   marked_at: string;
   student_id?: string;
   volunteer_id?: string;
   session_id: string;
+}
+
+export interface SessionAssignment {
+  id: string;
+  session_id: string;
+  volunteer_id: string;
+  student_id: string;
+  created_at?: string | null;
+  volunteer?: { name: string | null } | null;
+  student?: { full_name: string | null } | null;
+}
+
+export interface CreateSessionAssignmentPayload {
+  session_id: string;
+  volunteer_id: string;
+  student_id: string;
 }
 
 type MarkStudentPayload = {
@@ -30,12 +46,12 @@ function withAttendanceQueryAliases(
 
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === "") continue;
+    if (value === undefined || value === '') continue;
     out[key] = value;
 
-    if (key === "session_id") out.sessionId = value;
-    if (key === "student_id") out.studentId = value;
-    if (key === "volunteer_id") out.volunteerId = value;
+    if (key === 'session_id') out.sessionId = value;
+    if (key === 'student_id') out.studentId = value;
+    if (key === 'volunteer_id') out.volunteerId = value;
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -63,14 +79,14 @@ function volunteerAttendanceBody(data: MarkVolunteerPayload) {
 export const attendanceApi = {
   getStudentAttendance: (params?: Record<string, string | undefined>) =>
     apiClient
-      .get<AttendanceRecord[]>("/student_attendance", {
+      .get<AttendanceRecord[]>('/student_attendance', {
         params: withAttendanceQueryAliases(params),
       })
       .then((r) => r.data),
 
   markStudentAttendance: (data: MarkStudentPayload) =>
     apiClient
-      .post("/student_attendance", studentAttendanceBody(data))
+      .post('/student_attendance', studentAttendanceBody(data))
       .then((r) => r.data),
 
   /** Upsert many student rows for one session (fewer round-trips on mobile). */
@@ -79,7 +95,7 @@ export const attendanceApi = {
     records: { student_id: string; status: string }[],
   ) =>
     apiClient
-      .post("/student_attendance/bulk", {
+      .post('/student_attendance/bulk', {
         session_id,
         sessionId: session_id,
         records: records.map((r) => ({
@@ -92,14 +108,14 @@ export const attendanceApi = {
 
   getVolunteerAttendance: (params?: Record<string, string | undefined>) =>
     apiClient
-      .get<AttendanceRecord[]>("/volunteer_attendance", {
+      .get<AttendanceRecord[]>('/volunteer_attendance', {
         params: withAttendanceQueryAliases(params),
       })
       .then((r) => r.data),
 
   markVolunteerAttendance: (data: MarkVolunteerPayload) =>
     apiClient
-      .post("/volunteer_attendance", volunteerAttendanceBody(data))
+      .post('/volunteer_attendance', volunteerAttendanceBody(data))
       .then((r) => r.data),
 
   markVolunteerAttendanceBulk: (
@@ -107,7 +123,7 @@ export const attendanceApi = {
     records: { volunteer_id: string; status: string }[],
   ) =>
     apiClient
-      .post("/volunteer_attendance/bulk", {
+      .post('/volunteer_attendance/bulk', {
         session_id,
         sessionId: session_id,
         records: records.map((r) => ({
@@ -119,13 +135,39 @@ export const attendanceApi = {
       .then((r) => r.data),
 
   getAssignments: (sessionId: string) =>
-    apiClient.get(`/attendance/assignments/${sessionId}`).then((r) => r.data),
+    apiClient
+      .get<SessionAssignment[]>(`/student_attendance/assignments/${sessionId}`)
+      .then((r) => r.data),
 
-  createAssignment: (data: { session_id: string; volunteer_id: string }) =>
-    apiClient.post("/attendance/assignments", data).then((r) => r.data),
+  getAssignmentsByStudent: (studentId: string) =>
+    apiClient
+      .get<SessionAssignment[] | SessionAssignment | null>(
+        '/student_attendance/assignments',
+        {
+          params: { student_id: studentId },
+        },
+      )
+      .then((r) => {
+        if (Array.isArray(r.data)) return r.data;
+        return r.data ? [r.data] : [];
+      }),
+
+  createAssignment: (data: CreateSessionAssignmentPayload) =>
+    apiClient
+      .post<SessionAssignment>('/student_attendance/assignments', {
+        session_id: data.session_id,
+        volunteer_id: data.volunteer_id,
+        student_id: data.student_id,
+        sessionId: data.session_id,
+        volunteerId: data.volunteer_id,
+        studentId: data.student_id,
+      })
+      .then((r) => r.data),
 
   deleteAssignment: (id: string) =>
-    apiClient.delete(`/attendance/assignments/${id}`).then((r) => r.data),
+    apiClient
+      .delete(`/student_attendance/assignments/${id}`)
+      .then((r) => r.data),
 };
 
 async function saveWithBulkFallback<T extends { status: string }>(
@@ -186,9 +228,9 @@ export async function saveVolunteerSessionAttendance(
 /** Normalize attendance rows from API (snake_case or camelCase ids). */
 export function attendanceRecordToMap(
   records: AttendanceRecord[] | undefined,
-  personKey: "student_id" | "volunteer_id",
-): Record<string, AttendanceRecord["status"]> {
-  const map: Record<string, AttendanceRecord["status"]> = {};
+  personKey: 'student_id' | 'volunteer_id',
+): Record<string, AttendanceRecord['status']> {
+  const map: Record<string, AttendanceRecord['status']> = {};
   if (!records) return map;
 
   records.forEach((row) => {
@@ -198,10 +240,56 @@ export function attendanceRecordToMap(
     };
     const personId =
       raw[personKey] ??
-      (personKey === "student_id" ? raw.studentId : raw.volunteerId);
+      (personKey === 'student_id' ? raw.studentId : raw.volunteerId);
     if (personId && raw.status) {
       map[personId] = raw.status;
     }
   });
   return map;
+}
+
+/** Assign one volunteer to multiple students in small batches. */
+export async function createAssignmentsForVolunteer(
+  session_id: string,
+  volunteer_id: string,
+  student_ids: string[],
+): Promise<{ created: number; skipped: number; failed: number }> {
+  let created = 0;
+  let skipped = 0;
+  let failed = 0;
+  let firstError: unknown = null;
+
+  for (let i = 0; i < student_ids.length; i += 6) {
+    const batch = student_ids.slice(i, i + 6);
+    const results = await Promise.allSettled(
+      batch.map((student_id) =>
+        attendanceApi.createAssignment({
+          session_id,
+          volunteer_id,
+          student_id,
+        }),
+      ),
+    );
+
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        created += 1;
+      } else {
+        const status = (result.reason as { response?: { status?: number } })
+          .response?.status;
+        if (status === 409) {
+          skipped += 1;
+        } else {
+          failed += 1;
+          if (!firstError) firstError = result.reason;
+        }
+      }
+    }
+  }
+
+  if (created === 0 && skipped === 0 && firstError) {
+    throw firstError;
+  }
+
+  return { created, skipped, failed };
 }

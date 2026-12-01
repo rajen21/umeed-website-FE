@@ -7,5 +7,5 @@ export interface Session {
   location: string;
   notes: string;
   rsvp_enabled: boolean;
-  session_rsvps: { response: "yes" | "no" }[];
+  session_rsvps: { response: 'yes' | 'no' }[];
 }

@@ -1,25 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
-import { studentsApi } from "../services/studentsApi";
-import { volunteersApi } from "../services/volunteersApi";
-import { sessionsApi } from "../services/sessionsApi";
-import { applicationsApi } from "../services/applicationsApi";
-import { eventsApi } from "../services/eventsApi";
-import { noticesApi } from "../services/noticesApi";
-import { attendanceApi } from "../services/attendanceApi";
-import apiClient from "../lib/apiClient";
-import { sortByName } from "../lib/utils";
+import { useQuery } from '@tanstack/react-query';
+import { studentsApi } from '../services/studentsApi';
+import { volunteersApi } from '../services/volunteersApi';
+import { sessionsApi } from '../services/sessionsApi';
+import { applicationsApi } from '../services/applicationsApi';
+import { eventsApi } from '../services/eventsApi';
+import { noticesApi } from '../services/noticesApi';
+import { attendanceApi } from '../services/attendanceApi';
+import apiClient from '../lib/apiClient';
+import { sortByName } from '../lib/utils';
 import {
   subMonths,
   format,
   startOfMonth,
   endOfMonth,
   eachMonthOfInterval,
-} from "date-fns";
-import type { Session } from "../types/session";
+} from 'date-fns';
+import type { Session } from '../types/session';
 
 export function useStats() {
   return useQuery({
-    queryKey: ["dashboard-stats"],
+    queryKey: ['dashboard-stats'],
     queryFn: async () => {
       const [students, volunteers, sessions, applications] = await Promise.all([
         studentsApi.getAll(),
@@ -29,15 +29,15 @@ export function useStats() {
       ]);
 
       const activeStudents = students.filter(
-        (s: any) => s.status === "active",
+        (s: any) => s.status === 'active',
       ).length;
       const activeVolunteers = volunteers.filter(
-        (v: any) => v.status === "approved",
+        (v: any) => v.status === 'approved',
       ).length;
       const totalVolunteers = volunteers.length;
       const totalSessions = sessions.length;
       const pendingApplications = applications.filter(
-        (a: any) => a.status === "pending",
+        (a: any) => a.status === 'pending',
       ).length;
 
       const now = new Date();
@@ -60,7 +60,7 @@ export function useStats() {
 
 export function useStudentGrowth() {
   return useQuery({
-    queryKey: ["student-growth"],
+    queryKey: ['student-growth'],
     queryFn: async () => {
       const students = await studentsApi.getAll();
       const sixMonthsAgo = subMonths(new Date(), 6);
@@ -71,7 +71,7 @@ export function useStudentGrowth() {
       });
 
       return last6Months.map((date) => {
-        const monthStr = format(date, "MMM");
+        const monthStr = format(date, 'MMM');
         const monthStart = startOfMonth(date);
         const monthEnd = endOfMonth(date);
 
@@ -93,7 +93,7 @@ export function useStudentGrowth() {
 
 export function useSessionStats() {
   return useQuery({
-    queryKey: ["session-stats-overview"],
+    queryKey: ['session-stats-overview'],
     queryFn: async () => {
       const sessions = await sessionsApi.getAll();
 
@@ -112,8 +112,8 @@ export function useSessionStats() {
       });
 
       return [
-        { name: "Completed", value: completed, color: "hsl(var(--primary))" },
-        { name: "Scheduled", value: scheduled, color: "hsl(var(--accent))" },
+        { name: 'Completed', value: completed, color: 'hsl(var(--primary))' },
+        { name: 'Scheduled', value: scheduled, color: 'hsl(var(--accent))' },
       ];
     },
   });
@@ -121,9 +121,9 @@ export function useSessionStats() {
 
 export function useUpcomingSessions(limit = 5) {
   return useQuery({
-    queryKey: ["upcoming-sessions", limit],
+    queryKey: ['upcoming-sessions', limit],
     queryFn: async () => {
-      const today = new Date().toISOString().split("T")[0];
+      const today = new Date().toISOString().split('T')[0];
       const sessions = await sessionsApi.getAll();
       return sessions
         .filter((s: Session) => s.session_date >= today)
@@ -137,7 +137,7 @@ export function useUpcomingSessions(limit = 5) {
 
 export function useRecentEvents(limit = 5) {
   return useQuery({
-    queryKey: ["recent-events", limit],
+    queryKey: ['recent-events', limit],
     queryFn: async () => {
       const events = await eventsApi.getAll();
       return events
@@ -152,10 +152,10 @@ export function useRecentEvents(limit = 5) {
 
 export function useRecentNotices(
   limit = 5,
-  visibility?: "public" | "internal",
+  visibility?: 'public' | 'internal',
 ) {
   return useQuery({
-    queryKey: ["recent-notices", limit, visibility],
+    queryKey: ['recent-notices', limit, visibility],
     queryFn: async () => {
       const params = visibility ? { visibility } : undefined;
       const notices = await noticesApi.getAll(params);
@@ -176,7 +176,7 @@ export function useRecentNotices(
 
 export function useAttendanceStats() {
   return useQuery({
-    queryKey: ["attendance-stats"],
+    queryKey: ['attendance-stats'],
     queryFn: async () => {
       const allSessions = await sessionsApi.getAll();
       const sessions = allSessions
@@ -196,15 +196,15 @@ export function useAttendanceStats() {
             session_id: session.id,
           });
           const present = attendance.filter(
-            (a: any) => a.status === "present",
+            (a: any) => a.status === 'present',
           ).length;
           const total = attendance.length || 1;
           const rate = Math.round((present / total) * 100);
 
           return {
-            date: new Date(session.session_date).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
+            date: new Date(session.session_date).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
             }),
             attendance: rate,
           };
@@ -225,7 +225,7 @@ export function useAttendanceStats() {
 
 export function useVolunteerStats(volunteerId: string | null) {
   return useQuery({
-    queryKey: ["volunteer-dashboard-stats", volunteerId],
+    queryKey: ['volunteer-dashboard-stats', volunteerId],
     enabled: !!volunteerId,
     queryFn: async () => {
       const [attendanceRecords, allSessions, volunteer] = await Promise.all([
@@ -244,7 +244,7 @@ export function useVolunteerStats(volunteerId: string | null) {
       }));
 
       const totalSessionsAttended = attendance.filter(
-        (a: any) => a.status === "present",
+        (a: any) => a.status === 'present',
       ).length;
       const totalSessionsAssigned = attendance.length;
       const attendanceRate =
@@ -254,7 +254,7 @@ export function useVolunteerStats(volunteerId: string | null) {
       const totalHours = totalSessionsAttended * 2;
 
       // Next upcoming session
-      const today = new Date().toISOString().split("T")[0];
+      const today = new Date().toISOString().split('T')[0];
       const nextSessionData =
         allSessions
           .filter((s: Session) => s.session_date >= today)
@@ -265,7 +265,7 @@ export function useVolunteerStats(volunteerId: string | null) {
       let userRsvp: string | null = null;
       if (nextSessionData && (nextSessionData as any).rsvp_enabled) {
         try {
-          const { data: rsvps } = await apiClient.get("/session_rsvps", {
+          const { data: rsvps } = await apiClient.get('/session_rsvps', {
             params: { session_id: nextSessionData.id },
           });
           const mine = (rsvps || []).find(
@@ -296,7 +296,7 @@ export function useVolunteerStats(volunteerId: string | null) {
       });
 
       const attendanceChartData = months.map((date) => {
-        const monthStr = format(date, "MMM");
+        const monthStr = format(date, 'MMM');
         const monthStart = startOfMonth(date);
         const monthEnd = endOfMonth(date);
 
@@ -308,7 +308,7 @@ export function useVolunteerStats(volunteerId: string | null) {
         });
 
         const presentCount = sessionsInMonth.filter(
-          (a: any) => a.status === "present",
+          (a: any) => a.status === 'present',
         ).length;
         const totalCount = sessionsInMonth.length;
 
@@ -343,12 +343,12 @@ export function useVolunteerStats(volunteerId: string | null) {
 
 export function useNotifications(
   limit = 10,
-  visibility?: "public" | "internal",
+  visibility?: 'public' | 'internal',
 ) {
   return useQuery({
-    queryKey: ["notifications", limit, visibility],
+    queryKey: ['notifications', limit, visibility],
     queryFn: async () => {
-      const today = new Date().toISOString().split("T")[0];
+      const today = new Date().toISOString().split('T')[0];
       const params = visibility ? { visibility } : undefined;
 
       const [notices, sessions] = await Promise.all([
@@ -378,7 +378,7 @@ export function useNotifications(
       const combined = [
         ...sortedNotices.map((n: any) => ({
           id: `notice-${n.id}`,
-          type: "notice",
+          type: 'notice',
           title: n.title,
           message: n.description,
           date: n.published_date ? new Date(n.published_date) : new Date(),
@@ -386,9 +386,9 @@ export function useNotifications(
         })),
         ...upcomingSessions.map((s: Session) => ({
           id: `session-${s.id}`,
-          type: "session",
-          title: "Upcoming Session",
-          message: `${s.location} on ${format(new Date(s.session_date), "MMM dd")} at ${s.start_time}`,
+          type: 'session',
+          title: 'Upcoming Session',
+          message: `${s.location} on ${format(new Date(s.session_date), 'MMM dd')} at ${s.start_time}`,
           date: new Date(s.session_date),
           read: false,
         })),
@@ -401,10 +401,10 @@ export function useNotifications(
 
 export function useSessionDetailedRSVPs(sessionId: string | null) {
   return useQuery({
-    queryKey: ["session-rsvps-detail", sessionId],
+    queryKey: ['session-rsvps-detail', sessionId],
     enabled: !!sessionId,
     queryFn: async () => {
-      const { data } = await apiClient.get("/session_rsvps", {
+      const { data } = await apiClient.get('/session_rsvps', {
         params: { session_id: sessionId },
       });
       return sortByName(

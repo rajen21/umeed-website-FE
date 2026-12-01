@@ -27,6 +27,7 @@ import StudentsPage from "./pages/dashboard/StudentsPage";
 import VolunteersPage from "./pages/dashboard/VolunteersPage";
 import SessionsPage from "./pages/dashboard/SessionsPage";
 import AttendancePage from "./pages/dashboard/AttendancePage";
+import AssignmentsPage from "./pages/dashboard/AssignmentsPage";
 import MySessionsPage from "./pages/dashboard/MySessionsPage";
 import SessionDetailPage from "./pages/dashboard/SessionDetailPage";
 import MyAttendancePage from "./pages/dashboard/MyAttendancePage";
@@ -107,6 +108,7 @@ const App = () => {
                       }
                     />
                     <Route path="attendance" element={<AttendancePage />} />
+                    <Route path="assignments" element={<AssignmentsPage />} />
                     <Route path="my-sessions" element={<MySessionsPage />} />
                     <Route path="my-sessions/:id" element={<SessionDetailPage />} />
                     <Route path="my-attendance" element={<MyAttendancePage />} />
