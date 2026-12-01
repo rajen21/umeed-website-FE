@@ -4,7 +4,7 @@
  * Thin wrapper around contentApi used by SiteContentContext.
  * Re-exports types needed by components.
  */
-import { contentApi, type ContentType } from "../services/contentApi";
+import { contentApi, type ContentType } from '../services/contentApi';
 
 export type { ContentType };
 
@@ -84,12 +84,12 @@ export async function setContent(
   section: string,
   key: string,
   value: string | null,
-  type: ContentType = "text",
+  type: ContentType = 'text',
 ): Promise<void> {
   try {
     await contentApi.set(section, key, value, type);
   } catch (e) {
-    console.error("Failed to set content", e);
+    console.error('Failed to set content', e);
   }
 }
 
@@ -104,7 +104,7 @@ export async function setBulkContent(
   try {
     await contentApi.setBulk(items);
   } catch (e) {
-    console.error("Failed to bulk set content", e);
+    console.error('Failed to bulk set content', e);
   }
 }
 
@@ -115,14 +115,14 @@ export async function deleteContent(
   try {
     await contentApi.remove(section, key);
   } catch (e) {
-    console.error("Failed to delete content", e);
+    console.error('Failed to delete content', e);
   }
 }
 
 export async function getCards<T extends FeatureCard | ImpactCard>(
-  key: "feature_cards" | "impact_cards",
+  key: 'feature_cards' | 'impact_cards',
 ): Promise<T[]> {
-  const json = await getContent("cards", key);
+  const json = await getContent('cards', key);
   if (!json) return [];
   try {
     return JSON.parse(json) as T[];
@@ -132,14 +132,14 @@ export async function getCards<T extends FeatureCard | ImpactCard>(
 }
 
 export async function setCards<T extends FeatureCard | ImpactCard>(
-  key: "feature_cards" | "impact_cards",
+  key: 'feature_cards' | 'impact_cards',
   cards: T[],
 ): Promise<void> {
-  await setContent("cards", key, JSON.stringify(cards), "json");
+  await setContent('cards', key, JSON.stringify(cards), 'json');
 }
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
-  const json = await getContent("about", "team_members");
+  const json = await getContent('about', 'team_members');
   if (!json) return [];
   try {
     return JSON.parse(json) as TeamMember[];
@@ -149,11 +149,11 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
 }
 
 export async function setTeamMembers(members: TeamMember[]): Promise<void> {
-  await setContent("about", "team_members", JSON.stringify(members), "json");
+  await setContent('about', 'team_members', JSON.stringify(members), 'json');
 }
 
 export async function getValues(): Promise<ValueCard[]> {
-  const json = await getContent("about", "values");
+  const json = await getContent('about', 'values');
   if (!json) return [];
   try {
     return JSON.parse(json) as ValueCard[];
@@ -163,7 +163,7 @@ export async function getValues(): Promise<ValueCard[]> {
 }
 
 export async function setValues(values: ValueCard[]): Promise<void> {
-  await setContent("about", "values", JSON.stringify(values), "json");
+  await setContent('about', 'values', JSON.stringify(values), 'json');
 }
 
 // No-op: defaults are seeded by the backend; kept for API compatibility

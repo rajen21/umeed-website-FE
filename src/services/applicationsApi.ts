@@ -1,4 +1,4 @@
-import apiClient from "../lib/apiClient";
+import apiClient from '../lib/apiClient';
 
 export interface Application {
   id: string;
@@ -13,14 +13,14 @@ export interface Application {
   motivation: string | null;
   skills_subjects: string[] | null;
   preferred_languages: string[] | null;
-  status: "pending" | "approved" | "rejected" | "inactive";
+  status: 'pending' | 'approved' | 'rejected' | 'inactive';
   created_at: string | null;
 }
 
 export const applicationsApi = {
   getAll: (params?: Record<string, string | undefined>) =>
     apiClient
-      .get<Application[]>("/volunteer_applications", { params })
+      .get<Application[]>('/volunteer_applications', { params })
       .then((r) => r.data),
 
   getById: (id: string) =>
@@ -30,7 +30,7 @@ export const applicationsApi = {
 
   create: (data: Partial<Application>) =>
     apiClient
-      .post<Application>("/volunteer_applications", data)
+      .post<Application>('/volunteer_applications', data)
       .then((r) => r.data),
 
   update: (id: string, data: Partial<Application>) =>

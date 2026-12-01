@@ -1,4 +1,4 @@
-import { appsScriptConfig } from "../config/appsScriptConfig";
+import { appsScriptConfig } from '../config/appsScriptConfig';
 
 export interface AppsScriptResponse {
   success: boolean;
@@ -18,8 +18,8 @@ async function callViaProxy(
   payload: Record<string, string>,
 ): Promise<AppsScriptResponse> {
   const response = await fetch(appsScriptConfig.proxyPath, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ secret: appsScriptConfig.secret, ...payload }),
   });
   return (await response.json()) as AppsScriptResponse;
@@ -30,7 +30,7 @@ function callViaJsonp(
 ): Promise<AppsScriptResponse> {
   return new Promise((resolve, reject) => {
     const callbackName = `umeedAppsScriptCb_${Date.now()}`;
-    const script = document.createElement("script");
+    const script = document.createElement('script');
 
     const cleanup = () => {
       window.clearTimeout(timeoutId);
@@ -40,30 +40,30 @@ function callViaJsonp(
 
     const timeoutId = window.setTimeout(() => {
       cleanup();
-      reject(new Error("Apps Script request timed out"));
+      reject(new Error('Apps Script request timed out'));
     }, 30000);
 
     window[callbackName] = (data: AppsScriptResponse) => {
-      console.log("Apps Script response:", data);
+      console.log('Apps Script response:', data);
       cleanup();
       resolve(data);
     };
 
     script.onload = () => {
-      console.log("JSONP script loaded successfully");
+      console.log('JSONP script loaded successfully');
 
-      if (typeof window[callbackName] !== "function") {
+      if (typeof window[callbackName] !== 'function') {
         cleanup();
-        reject(new Error("Script loaded but callback was not executed"));
+        reject(new Error('Script loaded but callback was not executed'));
       }
     };
 
     script.onerror = (event) => {
-      console.error("JSONP script loading failed:", event);
-      console.error("Request URL:", script.src);
+      console.error('JSONP script loading failed:', event);
+      console.error('Request URL:', script.src);
 
       cleanup();
-      reject(new Error("Failed to reach Apps Script"));
+      reject(new Error('Failed to reach Apps Script'));
     };
 
     const searchParams = new URLSearchParams({
@@ -74,7 +74,7 @@ function callViaJsonp(
 
     script.src = `${appsScriptConfig.url}?${searchParams.toString()}`;
 
-    console.log("JSONP request URL:", script.src);
+    console.log('JSONP request URL:', script.src);
 
     document.body.appendChild(script);
   });
@@ -84,7 +84,7 @@ export async function callAppsScript(
   payload: Record<string, string>,
 ): Promise<AppsScriptResponse> {
   if (!appsScriptConfig.url && !appsScriptConfig.proxyPath) {
-    return { success: false, error: "Apps Script not configured" };
+    return { success: false, error: 'Apps Script not configured' };
   }
 
   const result = appsScriptConfig.proxyPath
@@ -92,7 +92,7 @@ export async function callAppsScript(
     : await callViaJsonp(payload);
 
   if (!result.success) {
-    throw new Error(result.error || "Apps Script request failed");
+    throw new Error(result.error || 'Apps Script request failed');
   }
 
   return result;
@@ -105,7 +105,7 @@ export async function callAppsScriptSafe(
   try {
     return await callAppsScript(payload);
   } catch (error) {
-    console.warn("Apps Script call failed:", error);
+    console.warn('Apps Script call failed:', error);
     return null;
   }
 }

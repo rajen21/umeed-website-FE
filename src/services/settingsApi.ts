@@ -1,4 +1,4 @@
-import apiClient from "../lib/apiClient";
+import apiClient from '../lib/apiClient';
 
 export interface AppSetting {
   key: string;
@@ -7,11 +7,11 @@ export interface AppSetting {
 
 export const settingsApi = {
   getAll: () =>
-    apiClient.get<AppSetting[]>("/app_settings").then((r) => r.data),
+    apiClient.get<AppSetting[]>('/app_settings').then((r) => r.data),
 
   upsert: (key: string, value: string) =>
     apiClient
-      .post<AppSetting>("/app_settings", { key, value })
+      .post<AppSetting>('/app_settings', { key, value })
       .then((r) => r.data),
 
   remove: (key: string) =>

@@ -81,9 +81,6 @@ export function AdminDashboard() {
     setSelectedSessionTitle(title || "Session Details");
   };
 
-  console.log("sessionsWithCountssessionsWithCounts", sessionsWithCounts);
-
-
   // Determine "Next Session": closest one in the future (or today)
   const today = new Date();
   today.setHours(0, 0, 0, 0);

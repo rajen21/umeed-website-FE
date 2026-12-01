@@ -4,10 +4,10 @@ import type {
   StudentDocument,
   StudentLocation,
   StudentUpdateInput,
-} from "../types/student";
+} from '../types/student';
 
 export function coerceString(value: unknown): string {
-  if (value === null || value === undefined) return "";
+  if (value === null || value === undefined) return '';
   return String(value);
 }
 
@@ -17,10 +17,10 @@ export function normalizeStudentDocuments(value: unknown): StudentDocument[] {
   if (Array.isArray(value)) {
     return value.filter(
       (item): item is StudentDocument =>
-        !!item && typeof item === "object" && "url" in item,
+        !!item && typeof item === 'object' && 'url' in item,
     );
   }
-  if (typeof value === "string") {
+  if (typeof value === 'string') {
     const trimmed = value.trim();
     if (!trimmed) return [];
     try {
@@ -29,7 +29,7 @@ export function normalizeStudentDocuments(value: unknown): StudentDocument[] {
       return [];
     }
   }
-  if (typeof value === "object") {
+  if (typeof value === 'object') {
     return [value as StudentDocument];
   }
   return [];
@@ -71,7 +71,7 @@ export function getLocationLabel(
   code: string | undefined | null,
   locations: StudentLocation[],
 ): string {
-  if (!code) return "—";
+  if (!code) return '—';
   return locations.find((loc) => loc.code === code)?.label ?? code;
 }
 
@@ -101,7 +101,7 @@ export function buildStudentCreatePayload(
   if (input.notes?.trim()) payload.notes = input.notes.trim();
   if (input.image_url?.trim()) payload.image_url = input.image_url.trim();
 
-  if (input.status && input.status !== "active") {
+  if (input.status && input.status !== 'active') {
     payload.status = input.status;
   }
 
@@ -131,7 +131,7 @@ export function buildStudentUpdatePayload(
     address: coerceString(input.address),
     area_locality: coerceString(input.area_locality),
     notes: coerceString(input.notes),
-    status: input.status?.trim() || "active",
+    status: input.status?.trim() || 'active',
     roll_number: coerceString(input.roll_number),
   };
 

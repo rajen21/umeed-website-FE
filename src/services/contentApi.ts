@@ -1,6 +1,6 @@
-import apiClient from "../lib/apiClient";
+import apiClient from '../lib/apiClient';
 
-export type ContentType = "text" | "image" | "number" | "json";
+export type ContentType = 'text' | 'image' | 'number' | 'json';
 
 export interface ContentItem {
   id: string;
@@ -14,7 +14,7 @@ export interface ContentItem {
 export const contentApi = {
   getAll: () =>
     apiClient
-      .get<Record<string, Record<string, string>>>("/content")
+      .get<Record<string, Record<string, string>>>('/content')
       .then((r) => r.data),
 
   getSection: (section: string) =>
@@ -26,10 +26,10 @@ export const contentApi = {
     section: string,
     key: string,
     value: string | null,
-    type: ContentType = "text",
+    type: ContentType = 'text',
   ) =>
     apiClient
-      .post("/content", { section, key, value, type })
+      .post('/content', { section, key, value, type })
       .then((r) => r.data),
 
   setBulk: (
@@ -39,7 +39,7 @@ export const contentApi = {
       value: string | null;
       type?: ContentType;
     }>,
-  ) => apiClient.post("/content/bulk", { items }).then((r) => r.data),
+  ) => apiClient.post('/content/bulk', { items }).then((r) => r.data),
 
   remove: (section: string, key: string) =>
     apiClient.delete(`/content/${section}/${key}`).then((r) => r.data),

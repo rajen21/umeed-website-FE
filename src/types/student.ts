@@ -41,7 +41,7 @@ export type StudentCreateInput = {
 };
 
 /** Request body for POST /students (documents as JSON string when present). */
-export type StudentCreateApiBody = Omit<StudentCreateInput, "documents"> & {
+export type StudentCreateApiBody = Omit<StudentCreateInput, 'documents'> & {
   documents?: string;
 };
 

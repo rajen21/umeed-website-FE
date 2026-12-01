@@ -13,7 +13,7 @@ export interface Volunteer {
   skills: string[] | null;
   preferred_languages: string[] | null;
   availability: string | null;
-  status: "pending" | "approved" | "rejected" | "inactive";
+  status: 'pending' | 'approved' | 'rejected' | 'inactive';
   joined_at: string | null;
   attendance_count?: number;
   profile_picture?: string | null;

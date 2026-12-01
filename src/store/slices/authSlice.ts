@@ -1,7 +1,7 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { authApi, type AuthUser } from "../../services/authApi";
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { authApi, type AuthUser } from '../../services/authApi';
 
-const SESSION_KEY = "umeed-auth-session";
+const SESSION_KEY = 'umeed-auth-session';
 
 interface AuthState {
   user: AuthUser | null;
@@ -12,13 +12,13 @@ interface AuthState {
   error: string | null;
 }
 
-function loadFromStorage(): Pick<AuthState, "user" | "token"> {
+function loadFromStorage(): Pick<AuthState, 'user' | 'token'> {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return { user: null, token: null };
     const parsed = JSON.parse(raw);
     // Validate JWT format (3 dot-separated parts)
-    if (parsed.access_token?.split(".").length !== 3) {
+    if (parsed.access_token?.split('.').length !== 3) {
       localStorage.removeItem(SESSION_KEY);
       return { user: null, token: null };
     }
@@ -43,7 +43,7 @@ function saveToStorage(user: AuthUser, token: string) {
 // ── Thunks ────────────────────────────────────────────────────────────────────
 
 export const loginThunk = createAsyncThunk(
-  "auth/login",
+  'auth/login',
   async (
     { email, password }: { email: string; password: string },
     { rejectWithValue },
@@ -54,14 +54,14 @@ export const loginThunk = createAsyncThunk(
       return data;
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? "Login failed",
+        err.response?.data?.error ?? err.message ?? 'Login failed',
       );
     }
   },
 );
 
 export const registerThunk = createAsyncThunk(
-  "auth/register",
+  'auth/register',
   async (
     {
       email,
@@ -76,14 +76,14 @@ export const registerThunk = createAsyncThunk(
       return data;
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? "Registration failed",
+        err.response?.data?.error ?? err.message ?? 'Registration failed',
       );
     }
   },
 );
 
 export const updateUserThunk = createAsyncThunk(
-  "auth/updateUser",
+  'auth/updateUser',
   async (
     payload: {
       fullName?: string;
@@ -100,14 +100,14 @@ export const updateUserThunk = createAsyncThunk(
       return updated;
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? "Update failed",
+        err.response?.data?.error ?? err.message ?? 'Update failed',
       );
     }
   },
 );
 
 export const changePasswordThunk = createAsyncThunk(
-  "auth/changePassword",
+  'auth/changePassword',
   async (
     {
       currentPassword,
@@ -119,7 +119,7 @@ export const changePasswordThunk = createAsyncThunk(
       return await authApi.changePassword(currentPassword, newPassword);
     } catch (err: any) {
       return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? "Password change failed",
+        err.response?.data?.error ?? err.message ?? 'Password change failed',
       );
     }
   },
@@ -139,7 +139,7 @@ const initialState: AuthState = {
 };
 
 const authSlice = createSlice({
-  name: "auth",
+  name: 'auth',
   initialState,
   reducers: {
     logout(state) {

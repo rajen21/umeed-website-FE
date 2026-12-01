@@ -11,6 +11,7 @@ import {
   Settings,
   UserPlus,
   Paintbrush,
+  UserCheck,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { NavLink } from "../../components/NavLink";
@@ -34,6 +35,7 @@ const adminNavItems = [
   { title: "Volunteers", url: "/dashboard/volunteers", icon: Users },
   { title: "Sessions", url: "/dashboard/sessions", icon: Calendar },
   { title: "Attendance", url: "/dashboard/attendance", icon: ClipboardCheck },
+  { title: "Assignments", url: "/dashboard/assignments", icon: UserCheck },
   { title: "Applications", url: "/dashboard/applications", icon: UserPlus },
 
   { title: "Notices", url: "/dashboard/notices", icon: Bell },
@@ -44,6 +46,7 @@ const adminNavItems = [
 const volunteerNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "My Sessions", url: "/dashboard/my-sessions", icon: Calendar },
+  { title: "Assignments", url: "/dashboard/assignments", icon: UserCheck },
   { title: "Notices", url: "/dashboard/notices", icon: Bell },
 ];
 
