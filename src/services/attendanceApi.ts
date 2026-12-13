@@ -12,18 +12,43 @@ export interface AttendanceRecord {
 
 export interface SessionAssignment {
   id: string;
-  session_id: string;
+  session_id: string | null;
   volunteer_id: string;
   student_id: string;
+  session_date: string;
+  subject?: string | null;
+  topic?: string | null;
+  notes?: string | null;
+  status?: string | null;
   created_at?: string | null;
   volunteer?: { name: string | null } | null;
   student?: { full_name: string | null } | null;
+  sessions?: {
+    id: string;
+    title: string | null;
+    date: string;
+    session_date: string | null;
+    location: string | null;
+  } | null;
 }
 
 export interface CreateSessionAssignmentPayload {
   session_id: string;
   volunteer_id: string;
   student_id: string;
+  session_date?: string;
+  subject?: string;
+  topic?: string;
+  notes?: string;
+  status?: string;
+}
+
+export interface UpdateSessionAssignmentPayload {
+  volunteer_id?: string;
+  subject?: string | null;
+  topic?: string | null;
+  notes?: string | null;
+  status?: string | null;
 }
 
 type MarkStudentPayload = {
@@ -161,6 +186,22 @@ export const attendanceApi = {
         sessionId: data.session_id,
         volunteerId: data.volunteer_id,
         studentId: data.student_id,
+        ...(data.session_date ? { session_date: data.session_date } : {}),
+        ...(data.subject !== undefined ? { subject: data.subject } : {}),
+        ...(data.topic !== undefined ? { topic: data.topic } : {}),
+        ...(data.notes !== undefined ? { notes: data.notes } : {}),
+        ...(data.status !== undefined ? { status: data.status } : {}),
+      })
+      .then((r) => r.data),
+
+  updateAssignment: (id: string, data: UpdateSessionAssignmentPayload) =>
+    apiClient
+      .patch<SessionAssignment>(`/student_attendance/assignments/${id}`, {
+        ...(data.volunteer_id ? { volunteer_id: data.volunteer_id } : {}),
+        ...(data.subject !== undefined ? { subject: data.subject } : {}),
+        ...(data.topic !== undefined ? { topic: data.topic } : {}),
+        ...(data.notes !== undefined ? { notes: data.notes } : {}),
+        ...(data.status !== undefined ? { status: data.status } : {}),
       })
       .then((r) => r.data),
 
@@ -253,6 +294,13 @@ export async function createAssignmentsForVolunteer(
   session_id: string,
   volunteer_id: string,
   student_ids: string[],
+  details?: {
+    session_date?: string;
+    subject?: string;
+    topic?: string;
+    notes?: string;
+    status?: string;
+  },
 ): Promise<{ created: number; skipped: number; failed: number }> {
   let created = 0;
   let skipped = 0;
@@ -267,6 +315,7 @@ export async function createAssignmentsForVolunteer(
           session_id,
           volunteer_id,
           student_id,
+          ...details,
         }),
       ),
     );

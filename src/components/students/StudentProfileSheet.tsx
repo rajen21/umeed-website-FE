@@ -363,7 +363,7 @@ function AttendanceHistoryTab({ studentId }: { studentId: string }) {
           allVols.forEach((v: any) => { volNameMap[v.id] = v.name; });
 
           assignments.forEach((a) => {
-            if (sessionIds.includes(a.session_id)) {
+            if (a.session_id && sessionIds.includes(a.session_id)) {
               assignmentMap[a.session_id] =
                 volNameMap[a.volunteer_id] || a.volunteer?.name || "Unknown Volunteer";
             }
