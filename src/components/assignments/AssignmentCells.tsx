@@ -3,6 +3,25 @@ import type { SessionAssignment } from "../../services/attendanceApi";
 import type { Session } from "../../types/session";
 import type { Volunteer } from "../../types/volunteer";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Badge } from "../ui/badge";
+
+export const ASSIGNMENT_STATUS_OPTIONS = [
+  { value: "assigned", label: "Assigned" },
+  { value: "in_progress", label: "In Progress" },
+  { value: "completed", label: "Completed" },
+  { value: "cancelled", label: "Cancelled" },
+] as const;
+
+const STATUS_STYLE_MAP: Record<string, string> = {
+  assigned:
+    "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800",
+  in_progress:
+    "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800",
+  completed:
+    "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800",
+  cancelled:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+};
 
 /** Format a session label consistently across assignment dropdowns and tables. */
 export function formatSessionOptionLabel(session: Session): string {
@@ -27,7 +46,7 @@ export function resolveVolunteerName(
   );
 }
 
-/** Format assignment creation date safely. */
+/** Format assignment or session date safely. */
 export function formatAssignedDate(dateValue?: string | null): string {
   return dateValue ? format(new Date(dateValue), "MMM dd, yyyy") : "-";
 }
@@ -63,5 +82,56 @@ export function VolunteerAssignmentCell({
         )}
       </div>
     </div>
+  );
+}
+
+/** Renders subject, topic, and notes summary for a student assignment row. */
+export function AssignmentDetailsCell({
+  assignment,
+}: {
+  assignment: SessionAssignment;
+}) {
+  const { subject, topic, notes } = assignment;
+  if (!subject && !topic && !notes) {
+    return <span className="text-xs text-muted-foreground">—</span>;
+  }
+
+  return (
+    <div className="space-y-0.5 max-w-[240px]">
+      {subject && (
+        <Badge variant="secondary" className="text-[11px] font-medium">
+          {subject}
+        </Badge>
+      )}
+      {topic && (
+        <p className="text-sm font-medium text-foreground truncate" title={topic}>
+          {topic}
+        </p>
+      )}
+      {notes && (
+        <p className="text-xs text-muted-foreground truncate" title={notes}>
+          {notes}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Status badge for student_assignments.status. */
+export function AssignmentStatusBadge({
+  status,
+}: {
+  status?: string | null;
+}) {
+  const normalized = (status || "assigned").toLowerCase();
+  const label = normalized.replace("_", " ");
+  const styleClass =
+    STATUS_STYLE_MAP[normalized] ||
+    "bg-secondary text-secondary-foreground border-border";
+
+  return (
+    <Badge variant="outline" className={`capitalize ${styleClass}`}>
+      {label}
+    </Badge>
   );
 }

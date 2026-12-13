@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { GraduationCap, Trash2, UserCheck } from "lucide-react";
+import { GraduationCap, Pencil, Trash2, UserCheck } from "lucide-react";
 import {
   attendanceApi,
   type SessionAssignment,
+  type UpdateSessionAssignmentPayload,
 } from "../../services/attendanceApi";
 import { useToast } from "../../hooks/use-toast";
 import { sortByName } from "../../lib/utils";
@@ -28,12 +29,15 @@ import {
   TableRow,
 } from "../ui/table";
 import {
+  AssignmentDetailsCell,
+  AssignmentStatusBadge,
   formatAssignedDate,
   formatSessionOptionLabel,
   resolveVolunteerName,
   VolunteerAssignmentCell,
 } from "./AssignmentCells";
 import { DeleteAssignmentDialog } from "./DeleteAssignmentDialog";
+import { EditAssignmentDialog } from "./EditAssignmentDialog";
 import type { StudentWithId } from "./SessionAssignmentsManager";
 
 interface StudentAssignmentsViewProps {
@@ -55,12 +59,23 @@ export function StudentAssignmentsView({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [assignmentToEdit, setAssignmentToEdit] =
+    useState<SessionAssignment | null>(null);
   const [assignmentToDelete, setAssignmentToDelete] =
     useState<SessionAssignment | null>(null);
 
   const sortedStudents = useMemo(
     () => sortByName(students, (s) => s.full_name),
     [students],
+  );
+
+  const sortedVolunteers = useMemo(
+    () =>
+      sortByName(
+        volunteers.filter((v) => v.status !== "rejected"),
+        (v) => v.name || v.full_name,
+      ),
+    [volunteers],
   );
 
   useEffect(() => {
@@ -98,6 +113,34 @@ export function StudentAssignmentsView({
 
   const getVolunteerName = (assignment: SessionAssignment) =>
     resolveVolunteerName(assignment, volunteerMap);
+
+  const updateMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: UpdateSessionAssignmentPayload;
+    }) => attendanceApi.updateAssignment(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["student-assignments", selectedStudentId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["session-assignments"] });
+      queryClient.invalidateQueries({
+        queryKey: ["student-attendance-history"],
+      });
+      toast({ title: "Assignment updated" });
+      setAssignmentToEdit(null);
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to update assignment",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => attendanceApi.deleteAssignment(id),
@@ -181,6 +224,10 @@ export function StudentAssignmentsView({
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Session</TableHead>
                     <TableHead>Assigned Volunteer</TableHead>
+                    <TableHead className="hidden lg:table-cell">
+                      Subject &amp; Topic
+                    </TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="hidden md:table-cell">
                       Assigned On
                     </TableHead>
@@ -193,7 +240,7 @@ export function StudentAssignmentsView({
                   {assignmentsLoading ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 4 : 3}
+                        colSpan={isAdmin ? 6 : 5}
                         className="text-center py-8 text-muted-foreground animate-pulse"
                       >
                         Loading student assignments...
@@ -202,7 +249,7 @@ export function StudentAssignmentsView({
                   ) : !selectedStudentId ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 4 : 3}
+                        colSpan={isAdmin ? 6 : 5}
                         className="text-center py-8 text-muted-foreground"
                       >
                         Select a student to view their mentor assignments.
@@ -211,7 +258,7 @@ export function StudentAssignmentsView({
                   ) : assignments.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 4 : 3}
+                        colSpan={isAdmin ? 6 : 5}
                         className="text-center py-10 text-muted-foreground"
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
@@ -227,9 +274,16 @@ export function StudentAssignmentsView({
                     </TableRow>
                   ) : (
                     assignments.map((assignment) => {
-                      const session = sessionMap[assignment.session_id];
+                      const session = assignment.session_id
+                        ? sessionMap[assignment.session_id]
+                        : undefined;
                       const volunteer = volunteerMap[assignment.volunteer_id];
                       const volunteerName = getVolunteerName(assignment);
+                      const sessionLabel = session
+                        ? formatSessionOptionLabel(session)
+                        : assignment.sessions?.title
+                          ? `${formatAssignedDate(assignment.session_date)} • ${assignment.sessions.title}`
+                          : formatAssignedDate(assignment.session_date);
 
                       return (
                         <TableRow
@@ -239,13 +293,13 @@ export function StudentAssignmentsView({
                           <TableCell>
                             <div>
                               <p className="font-medium text-sm">
-                                {session
-                                  ? formatSessionOptionLabel(session)
-                                  : assignment.session_id}
+                                {sessionLabel}
                               </p>
-                              {session?.location && (
+                              {(session?.location ||
+                                assignment.sessions?.location) && (
                                 <p className="text-xs text-muted-foreground">
-                                  {session.location}
+                                  {session?.location ||
+                                    assignment.sessions?.location}
                                 </p>
                               )}
                             </div>
@@ -258,21 +312,41 @@ export function StudentAssignmentsView({
                             />
                           </TableCell>
 
+                          <TableCell className="hidden lg:table-cell">
+                            <AssignmentDetailsCell assignment={assignment} />
+                          </TableCell>
+
+                          <TableCell>
+                            <AssignmentStatusBadge status={assignment.status} />
+                          </TableCell>
+
                           <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                             {formatAssignedDate(assignment.created_at)}
                           </TableCell>
 
                           {isAdmin && (
                             <TableCell className="text-right">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                                title="Remove Assignment"
-                                onClick={() => setAssignmentToDelete(assignment)}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
+                              <div className="flex items-center justify-end gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  title="Edit Assignment"
+                                  onClick={() => setAssignmentToEdit(assignment)}
+                                >
+                                  <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                  title="Remove Assignment"
+                                  onClick={() =>
+                                    setAssignmentToDelete(assignment)
+                                  }
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
                             </TableCell>
                           )}
                         </TableRow>
@@ -285,6 +359,17 @@ export function StudentAssignmentsView({
           </div>
         </CardContent>
       </Card>
+
+      <EditAssignmentDialog
+        assignment={assignmentToEdit}
+        studentName={selectedStudent?.full_name || "this student"}
+        volunteers={sortedVolunteers}
+        isSaving={updateMutation.isPending}
+        onOpenChange={(open) => {
+          if (!open) setAssignmentToEdit(null);
+        }}
+        onSave={(id, payload) => updateMutation.mutate({ id, payload })}
+      />
 
       <DeleteAssignmentDialog
         open={!!assignmentToDelete}
