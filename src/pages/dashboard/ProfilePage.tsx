@@ -1,6 +1,9 @@
 
 import { useState, useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { useAuth } from "../../contexts/AuthContext";
+import type { AppDispatch } from "../../store/store";
+import { updateUserThunk } from "../../store/slices/authSlice";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -30,6 +33,7 @@ import { ImageCropDialog } from "../../components/profile/ImageCropDialog";
 import type { CustomError } from "../../types/common";
 
 export default function ProfilePage() {
+    const dispatch = useDispatch<AppDispatch>();
     const { user, role, volunteerId } = useAuth();
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
@@ -106,7 +110,7 @@ export default function ProfilePage() {
         if (user) {
             fetchProfileData();
         }
-    }, [user, volunteerId]);
+    }, [user?.id, volunteerId]);
 
     const fetchProfileData = async () => {
         setFetching(true);
@@ -184,8 +188,18 @@ export default function ProfilePage() {
         const reader = new FileReader();
 
         reader.onload = () => {
-            setImageToCrop(reader.result as string);
-            setCropDialogOpen(true);
+            if (typeof reader.result === "string") {
+                setImageToCrop(reader.result);
+                setCropDialogOpen(true);
+            }
+        };
+
+        reader.onerror = () => {
+            toast({
+                title: "Failed to read image",
+                description: "Please try selecting another image file.",
+                variant: "destructive",
+            });
         };
 
         reader.readAsDataURL(file);
@@ -203,10 +217,7 @@ export default function ProfilePage() {
                 await volunteersApi.update(volunteerId, { profile_picture: publicUrl } as any);
             }
 
-            await authApi.updateMe({ avatarUrl: publicUrl });
-
-            // Force reload to ensure all components get the new image
-            window.location.reload();
+            await dispatch(updateUserThunk({ avatarUrl: publicUrl })).unwrap();
 
             setFormData(prev => ({ ...prev, avatarUrl: publicUrl }));
             toast({ title: "Profile picture updated" });
@@ -462,13 +473,6 @@ export default function ProfilePage() {
                         isLoading={loading}
                     />
 
-                    <ImageCropDialog
-                        isOpen={cropDialogOpen}
-                        onClose={() => setCropDialogOpen(false)}
-                        imageSrc={imageToCrop}
-                        onCropComplete={handleCropComplete}
-                    />
-
                     {/* Document Viewer Dialog */}
                     <Dialog open={!!viewingDoc} onOpenChange={() => setViewingDoc(null)}>
                         <DialogContent className="max-w-5xl w-full h-[90vh] flex flex-col p-0">
@@ -531,6 +535,14 @@ export default function ProfilePage() {
             )
             }
 
+
+            {/* Image Crop Dialog - available for all user roles */}
+            <ImageCropDialog
+                isOpen={cropDialogOpen}
+                onClose={() => setCropDialogOpen(false)}
+                imageSrc={imageToCrop}
+                onCropComplete={handleCropComplete}
+            />
 
             {/* Change Password Dialog */}
             <Dialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen}>

@@ -20,10 +20,10 @@ export function ImageCropDialog({ isOpen, onClose, imageSrc, onCropComplete }: I
     const OUTPUT_SIZE = 300;
 
     const handleSave = async () => {
+        setLoading(true);
         try {
-            setLoading(true);
             const img = imageRef.current;
-            if (!img) return;
+            if (!img || !img.naturalWidth || !img.naturalHeight) return;
 
             const canvas = document.createElement('canvas');
             canvas.width = OUTPUT_SIZE;
@@ -39,29 +39,33 @@ export function ImageCropDialog({ isOpen, onClose, imageSrc, onCropComplete }: I
             const scaledWidth = OUTPUT_SIZE;
             const scaledHeight = img.naturalHeight * scale;
 
-            // Apply the offset for centering
-            const drawY = offsetY;
+            // Apply the offset scaled from the 256px (w-64) preview container to OUTPUT_SIZE
+            const drawY = (offsetY / 256) * OUTPUT_SIZE;
 
             ctx.drawImage(img, 0, drawY, scaledWidth, scaledHeight);
 
-            canvas.toBlob(async (blob) => {
-                if (!blob) {
-                    console.error("Failed to create blob");
-                    setLoading(false);
-                    return;
-                }
-                await onCropComplete(blob);
-                onClose();
-                setOffsetY(0);
-            }, "image/jpeg", 0.9);
+            const blob = await new Promise<Blob | null>((resolve) => {
+                canvas.toBlob(resolve, "image/jpeg", 0.9);
+            });
+
+            if (!blob) {
+                console.error("Failed to create blob");
+                return;
+            }
+
+            await onCropComplete(blob);
+            setOffsetY(0);
+            onClose();
         } catch (e) {
             console.error("Save error:", e);
+        } finally {
             setLoading(false);
         }
     };
 
     const handleClose = () => {
         setOffsetY(0);
+        setLoading(false);
         onClose();
     };
 
@@ -116,7 +120,7 @@ export function ImageCropDialog({ isOpen, onClose, imageSrc, onCropComplete }: I
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={handleClose}>
+        <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !loading) handleClose(); }}>
             <DialogContent className="max-w-sm p-4 rounded-xl">
                 <DialogHeader>
                     <DialogTitle className="text-center">Position Photo</DialogTitle>
@@ -135,7 +139,7 @@ export function ImageCropDialog({ isOpen, onClose, imageSrc, onCropComplete }: I
                     >
                         <img
                             ref={imageRef}
-                            src={imageSrc}
+                            src={imageSrc || undefined}
                             alt="Preview"
                             className="w-full h-auto select-none pointer-events-none"
                             style={{ transform: `translateY(${offsetY}px)` }}
