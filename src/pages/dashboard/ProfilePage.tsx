@@ -19,7 +19,12 @@ import { Pencil, Loader2, FileText, Briefcase, Clock, Lock } from "lucide-react"
 import { authApi } from "../../services/authApi";
 import { volunteersApi } from "../../services/volunteersApi";
 import { attendanceApi } from "../../services/attendanceApi";
-import { mediaApi } from "../../services/mediaApi";
+import {
+    ALLOWED_IMAGE_MIME_TYPES,
+    IMAGE_UPLOAD_ACCEPT,
+    mediaApi,
+    validateMediaFile,
+} from "../../services/mediaApi";
 import { VolunteerForm, type VolunteerFormData } from "../../components/volunteers/VolunteerForm";
 import { ImageCropDialog } from "../../components/profile/ImageCropDialog";
 import type { CustomError } from "../../types/common";
@@ -164,6 +169,18 @@ export default function ProfilePage() {
         if (!event.target.files || event.target.files.length === 0) return;
 
         const file = event.target.files[0];
+        event.target.value = '';
+        try {
+            validateMediaFile(file, ALLOWED_IMAGE_MIME_TYPES);
+        } catch (err) {
+            toast({
+                title: "Invalid file",
+                description: (err as Error).message,
+                variant: "destructive",
+            });
+            return;
+        }
+
         const reader = new FileReader();
 
         reader.onload = () => {
@@ -172,8 +189,6 @@ export default function ProfilePage() {
         };
 
         reader.readAsDataURL(file);
-        // Reset input so same file can be selected again
-        event.target.value = '';
     };
 
     const handleCropComplete = async (croppedImageBlob: Blob) => {
@@ -283,7 +298,7 @@ export default function ProfilePage() {
                             <input
                                 id="avatar-upload"
                                 type="file"
-                                accept="image/*"
+                                accept={IMAGE_UPLOAD_ACCEPT}
                                 className="hidden"
                                 onChange={handleAvatarUpload}
                                 disabled={uploadingAvatar}

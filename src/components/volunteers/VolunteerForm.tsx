@@ -20,7 +20,10 @@ import {
     DialogTitle,
     DialogFooter,
 } from "../../components/ui/dialog";
-import { mediaApi } from "../../services/mediaApi";
+import {
+    DOCUMENT_UPLOAD_ACCEPT,
+    mediaApi,
+} from "../../services/mediaApi";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { Loader2, Upload, FileText, Trash2, ArrowRight, Pencil, Check, X } from "lucide-react";
@@ -478,13 +481,14 @@ export function VolunteerForm({
                             <div className="border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center text-center hover:bg-muted/50 transition-colors cursor-pointer relative">
                                 <input
                                     type="file"
+                                    accept={DOCUMENT_UPLOAD_ACCEPT}
                                     className="absolute inset-0 opacity-0 cursor-pointer"
                                     onChange={handleDocumentUpload}
                                     disabled={uploading}
                                 />
                                 <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                                 <p className="text-sm font-medium">Click to upload documents (Optional)</p>
-                                <p className="text-xs text-muted-foreground">PDF, JPG, PNG (Max 5MB)</p>
+                                <p className="text-xs text-muted-foreground">PDF, JPG, PNG, GIF, WEBP (Max 10MB)</p>
                             </div>
 
                             <div className="space-y-2">

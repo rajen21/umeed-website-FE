@@ -31,7 +31,7 @@ import {
     Users,
     ShieldAlert
 } from "lucide-react";
-import { mediaApi } from "../../services/mediaApi";
+import { IMAGE_UPLOAD_ACCEPT, mediaApi } from "../../services/mediaApi";
 import { FeatureCardsEditor, ImpactCardsEditor } from "../../components/admin/CardEditor";
 import { TeamMembersEditor, ValuesEditor, VisionMissionEditor } from "../../components/admin/AboutEditor";
 
@@ -337,7 +337,7 @@ export default function SiteCustomizationPage() {
                                                         <input
                                                             id={`${section.id}-${field.key}-upload`}
                                                             type="file"
-                                                            accept="image/*"
+                                                            accept={IMAGE_UPLOAD_ACCEPT}
                                                             className="hidden"
                                                             onChange={(e) => {
                                                                 const file = e.target.files?.[0];
