@@ -50,10 +50,7 @@ export interface ValueCard {
   description: string;
 }
 
-export async function getContent(
-  section: string,
-  key: string,
-): Promise<string | null> {
+export async function getContent(section: string, key: string): Promise<string | null> {
   try {
     const data = await contentApi.getSection(section);
     return data[key] ?? null;
@@ -62,9 +59,7 @@ export async function getContent(
   }
 }
 
-export async function getSectionContent(
-  section: string,
-): Promise<SectionContent> {
+export async function getSectionContent(section: string): Promise<SectionContent> {
   try {
     return await contentApi.getSection(section);
   } catch {
@@ -108,10 +103,7 @@ export async function setBulkContent(
   }
 }
 
-export async function deleteContent(
-  section: string,
-  key: string,
-): Promise<void> {
+export async function deleteContent(section: string, key: string): Promise<void> {
   try {
     await contentApi.remove(section, key);
   } catch (e) {

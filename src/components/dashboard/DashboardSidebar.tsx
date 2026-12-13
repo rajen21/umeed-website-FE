@@ -1,4 +1,4 @@
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -12,10 +12,10 @@ import {
   UserPlus,
   Paintbrush,
   UserCheck,
-} from "lucide-react";
-import { cn } from "../../lib/utils";
-import { NavLink } from "../../components/NavLink";
-import { useAuth } from "../../contexts/AuthContext";
+} from 'lucide-react';
+import { cn } from '../../lib/utils';
+import { NavLink } from '../../components/NavLink';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   Sidebar,
   SidebarContent,
@@ -27,50 +27,50 @@ import {
   SidebarMenuItem,
   SidebarHeader,
   useSidebar,
-} from "../../components/ui/sidebar";
+} from '../../components/ui/sidebar';
 
 const adminNavItems = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Students", url: "/dashboard/students", icon: GraduationCap },
-  { title: "Volunteers", url: "/dashboard/volunteers", icon: Users },
-  { title: "Sessions", url: "/dashboard/sessions", icon: Calendar },
-  { title: "Attendance", url: "/dashboard/attendance", icon: ClipboardCheck },
-  { title: "Assignments", url: "/dashboard/assignments", icon: UserCheck },
-  { title: "Applications", url: "/dashboard/applications", icon: UserPlus },
+  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
+  { title: 'Students', url: '/dashboard/students', icon: GraduationCap },
+  { title: 'Volunteers', url: '/dashboard/volunteers', icon: Users },
+  { title: 'Sessions', url: '/dashboard/sessions', icon: Calendar },
+  { title: 'Attendance', url: '/dashboard/attendance', icon: ClipboardCheck },
+  { title: 'Assignments', url: '/dashboard/assignments', icon: UserCheck },
+  { title: 'Applications', url: '/dashboard/applications', icon: UserPlus },
 
-  { title: "Notices", url: "/dashboard/notices", icon: Bell },
-  { title: "Events", url: "/dashboard/events", icon: CalendarDays },
-  { title: "Reports", url: "/dashboard/reports", icon: FileText },
+  { title: 'Notices', url: '/dashboard/notices', icon: Bell },
+  { title: 'Events', url: '/dashboard/events', icon: CalendarDays },
+  { title: 'Reports', url: '/dashboard/reports', icon: FileText },
 ];
 
 const volunteerNavItems = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "My Sessions", url: "/dashboard/my-sessions", icon: Calendar },
-  { title: "Assignments", url: "/dashboard/assignments", icon: UserCheck },
-  { title: "Notices", url: "/dashboard/notices", icon: Bell },
+  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
+  { title: 'My Sessions', url: '/dashboard/my-sessions', icon: Calendar },
+  { title: 'Assignments', url: '/dashboard/assignments', icon: UserCheck },
+  { title: 'Notices', url: '/dashboard/notices', icon: Bell },
 ];
 
 export function DashboardSidebar() {
   const { state, isMobile, setOpenMobile, toggleSidebar } = useSidebar();
   const location = useLocation();
   const { isAdmin, role, volunteerStatus } = useAuth();
-  const collapsed = state === "collapsed" && !isMobile;
+  const collapsed = state === 'collapsed' && !isMobile;
 
   const getNavItems = () => {
     // Show admin nav for admin/super_admin roles
     if (isAdmin) return adminNavItems;
 
     // Show volunteer nav for volunteer role
-    if (role === "volunteer") {
+    if (role === 'volunteer') {
       // PROBATION CHECK: If pending, show limited items
-      if (volunteerStatus === "pending") {
-        return volunteerNavItems.filter(item => ["Dashboard", "Notices"].includes(item.title));
+      if (volunteerStatus === 'pending') {
+        return volunteerNavItems.filter((item) => ['Dashboard', 'Notices'].includes(item.title));
       }
       return volunteerNavItems;
     }
 
     // Fallback: show at least Dashboard while role is loading
-    return [{ title: "Dashboard", url: "/dashboard", icon: LayoutDashboard }];
+    return [{ title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard }];
   };
 
   const navItems = getNavItems();
@@ -84,18 +84,14 @@ export function DashboardSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarHeader className={cn("p-4 overflow-hidden", collapsed && "px-1")}>
+      <SidebarHeader className={cn('p-4 overflow-hidden', collapsed && 'px-1')}>
         <Link
           to="/"
           onClick={handleLogoClick}
           className="flex items-center gap-3 hover:opacity-80 transition-opacity whitespace-nowrap"
         >
           <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-white dark:bg-transparent">
-            <img
-              src="/logo.png"
-              alt="UMEED Logo"
-              className="w-full h-full object-cover"
-            />
+            <img src="/logo.png" alt="UMEED Logo" className="w-full h-full object-cover" />
           </div>
           {!collapsed && (
             <div className="flex flex-col animate-fade-in pl-1">
@@ -110,7 +106,7 @@ export function DashboardSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-sidebar-foreground/50">
-            {!collapsed && "Navigation"}
+            {!collapsed && 'Navigation'}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -123,7 +119,7 @@ export function DashboardSidebar() {
                   >
                     <NavLink
                       to={item.url}
-                      end={item.url === "/dashboard"}
+                      end={item.url === '/dashboard'}
                       className="flex items-center gap-3"
                       activeClassName="bg-sidebar-accent text-sidebar-accent-foreground"
                       onClick={() => isMobile && setOpenMobile(false)}
@@ -141,7 +137,7 @@ export function DashboardSidebar() {
         {isAdmin && (
           <SidebarGroup>
             <SidebarGroupLabel className="text-sidebar-foreground/50">
-              {!collapsed && "Settings"}
+              {!collapsed && 'Settings'}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -176,7 +172,6 @@ export function DashboardSidebar() {
           </SidebarGroup>
         )}
       </SidebarContent>
-
     </Sidebar>
   );
 }

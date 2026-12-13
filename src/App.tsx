@@ -1,47 +1,47 @@
-import { Provider } from 'react-redux'
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Provider } from 'react-redux';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 // components
-import { Toaster } from "./components/ui/toaster";
-import { Toaster as Sonner } from "./components/ui/sonner";
-import { TooltipProvider } from "./components/ui/tooltip";
-import { AuthProvider } from "./contexts/AuthContext";
-import { ProtectedRoute } from "./components/auth/ProtectedRoute";
-import { PublicLayout } from "./components/layout/PublicLayout";
-import { DashboardLayout } from "./components/dashboard/DashboardLayout";
-import { ScrollToTop } from "./components/ScrollToTop";
+import { Toaster } from './components/ui/toaster';
+import { Toaster as Sonner } from './components/ui/sonner';
+import { TooltipProvider } from './components/ui/tooltip';
+import { AuthProvider } from './contexts/AuthContext';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { PublicLayout } from './components/layout/PublicLayout';
+import { DashboardLayout } from './components/dashboard/DashboardLayout';
+import { ScrollToTop } from './components/ScrollToTop';
 
 // pages
-import Index from "./pages/Index";
-import About from "./pages/About";
-import Programs from "./pages/Programs";
-import Events from "./pages/Events";
-import Notices from "./pages/Notices";
-import Contact from "./pages/Contact";
-import Volunteer from "./pages/Volunteer";
-import Login from "./pages/Login";
-import NotFound from "./pages/NotFound";
-import DashboardHome from "./pages/dashboard/DashboardHome";
-import StudentsPage from "./pages/dashboard/StudentsPage";
-import VolunteersPage from "./pages/dashboard/VolunteersPage";
-import SessionsPage from "./pages/dashboard/SessionsPage";
-import AttendancePage from "./pages/dashboard/AttendancePage";
-import AssignmentsPage from "./pages/dashboard/AssignmentsPage";
-import MySessionsPage from "./pages/dashboard/MySessionsPage";
-import SessionDetailPage from "./pages/dashboard/SessionDetailPage";
-import MyAttendancePage from "./pages/dashboard/MyAttendancePage";
-import NoticesPage from "./pages/dashboard/NoticesPage";
-import EventsPage from "./pages/dashboard/EventsPage";
-import ApplicationsPage from "./pages/dashboard/ApplicationsPage";
-import ReportsPage from "./pages/dashboard/ReportsPage";
-import SettingsPage from "./pages/dashboard/SettingsPage";
-import ProfilePage from "./pages/dashboard/ProfilePage";
+import Index from './pages/Index';
+import About from './pages/About';
+import Programs from './pages/Programs';
+import Events from './pages/Events';
+import Notices from './pages/Notices';
+import Contact from './pages/Contact';
+import Volunteer from './pages/Volunteer';
+import Login from './pages/Login';
+import NotFound from './pages/NotFound';
+import DashboardHome from './pages/dashboard/DashboardHome';
+import StudentsPage from './pages/dashboard/StudentsPage';
+import VolunteersPage from './pages/dashboard/VolunteersPage';
+import SessionsPage from './pages/dashboard/SessionsPage';
+import AttendancePage from './pages/dashboard/AttendancePage';
+import AssignmentsPage from './pages/dashboard/AssignmentsPage';
+import MySessionsPage from './pages/dashboard/MySessionsPage';
+import SessionDetailPage from './pages/dashboard/SessionDetailPage';
+import MyAttendancePage from './pages/dashboard/MyAttendancePage';
+import NoticesPage from './pages/dashboard/NoticesPage';
+import EventsPage from './pages/dashboard/EventsPage';
+import ApplicationsPage from './pages/dashboard/ApplicationsPage';
+import ReportsPage from './pages/dashboard/ReportsPage';
+import SettingsPage from './pages/dashboard/SettingsPage';
+import ProfilePage from './pages/dashboard/ProfilePage';
 
-import { SiteContentProvider } from "./contexts/SiteContentContext";
+import { SiteContentProvider } from './contexts/SiteContentContext';
 // mics
-import { store } from "./store/store";
-import SiteCustomizationPage from "./pages/dashboard/SiteCustomizationPage";
+import { store } from './store/store';
+import SiteCustomizationPage from './pages/dashboard/SiteCustomizationPage';
 
 const queryClient = new QueryClient();
 
@@ -58,7 +58,6 @@ const App = () => {
               <BrowserRouter>
                 <ScrollToTop />
                 <Routes>
-
                   {/* Public Routes */}
                   <Route element={<PublicLayout />}>
                     <Route path="/" element={<Index />} />

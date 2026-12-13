@@ -1,24 +1,37 @@
-import { useState, useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { isDemoMode } from "../../lib/api";
-import { eventsApi } from "../../services/eventsApi";
+import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { isDemoMode } from '../../lib/api';
+import { eventsApi } from '../../services/eventsApi';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   IMAGE_UPLOAD_ACCEPT,
   mediaApi,
   validateMediaFile,
-} from "../../services/mediaApi";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import { Textarea } from "../../components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../../components/ui/dialog";
-import { Label } from "../../components/ui/label";
-import { Badge } from "../../components/ui/badge";
-import { useToast } from "../../hooks/use-toast";
-import { format } from "date-fns";
-import { Plus, Trash2, Pencil } from "lucide-react";
+} from '../../services/mediaApi';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/textarea';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/dialog';
+import { Label } from '../../components/ui/label';
+import { Badge } from '../../components/ui/badge';
+import { useToast } from '../../hooks/use-toast';
+import { format } from 'date-fns';
+import { Plus, Trash2, Pencil } from 'lucide-react';
 
 type EventRow = {
   id: string;
@@ -31,10 +44,10 @@ type EventRow = {
 };
 
 const emptyEvent: Partial<EventRow> = {
-  title: "",
-  description: "",
-  event_date: "",
-  location: "",
+  title: '',
+  description: '',
+  event_date: '',
+  location: '',
   tags: [],
   event_media: [],
 };
@@ -44,22 +57,22 @@ export default function EventsPage() {
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<EventRow>>(emptyEvent);
-  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaUrl, setMediaUrl] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [filePreview, setFilePreview] = useState<string>("");
-  const [fileDataUrl, setFileDataUrl] = useState<string>("");
+  const [filePreview, setFilePreview] = useState<string>('');
+  const [fileDataUrl, setFileDataUrl] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
   const { data: events, isLoading } = useQuery({
-    queryKey: ["events-admin"],
+    queryKey: ['events-admin'],
     queryFn: () => eventsApi.getAll() as Promise<EventRow[]>,
   });
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!formData.title || !formData.event_date) throw new Error("Title and date required");
+      if (!formData.title || !formData.event_date) throw new Error('Title and date required');
       const created = await eventsApi.create({
         title: formData.title,
         description: formData.description,
@@ -81,23 +94,24 @@ export default function EventsPage() {
       void finalUrl;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["events-admin"] });
-      toast({ title: "Event saved" });
+      queryClient.invalidateQueries({ queryKey: ['events-admin'] });
+      toast({ title: 'Event saved' });
       setIsModalOpen(false);
       setFormData(emptyEvent);
-      setMediaUrl("");
+      setMediaUrl('');
       setSelectedFile(null);
-      setFilePreview("");
-      setFileDataUrl("");
+      setFilePreview('');
+      setFileDataUrl('');
       setIsEditing(false);
       setEditingId(null);
     },
-    onError: (error) => toast({ title: "Error", description: (error as Error).message, variant: "destructive" }),
+    onError: (error) =>
+      toast({ title: 'Error', description: (error as Error).message, variant: 'destructive' }),
   });
 
   const updateMutation = useMutation({
     mutationFn: async () => {
-      if (!editingId) throw new Error("No event selected");
+      if (!editingId) throw new Error('No event selected');
       await eventsApi.update(editingId, {
         title: formData.title,
         description: formData.description,
@@ -114,27 +128,29 @@ export default function EventsPage() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["events-admin"] });
-      toast({ title: "Event updated" });
+      queryClient.invalidateQueries({ queryKey: ['events-admin'] });
+      toast({ title: 'Event updated' });
       setIsModalOpen(false);
       setFormData(emptyEvent);
-      setMediaUrl("");
+      setMediaUrl('');
       setSelectedFile(null);
-      setFilePreview("");
-      setFileDataUrl("");
+      setFilePreview('');
+      setFileDataUrl('');
       setIsEditing(false);
       setEditingId(null);
     },
-    onError: (error) => toast({ title: "Error", description: (error as Error).message, variant: "destructive" }),
+    onError: (error) =>
+      toast({ title: 'Error', description: (error as Error).message, variant: 'destructive' }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => eventsApi.remove(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["events-admin"] });
-      toast({ title: "Event deleted" });
+      queryClient.invalidateQueries({ queryKey: ['events-admin'] });
+      toast({ title: 'Event deleted' });
     },
-    onError: (error) => toast({ title: "Error", description: (error as Error).message, variant: "destructive" }),
+    onError: (error) =>
+      toast({ title: 'Error', description: (error as Error).message, variant: 'destructive' }),
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -153,22 +169,22 @@ export default function EventsPage() {
         validateMediaFile(file, ALLOWED_IMAGE_MIME_TYPES);
       } catch (err) {
         toast({
-          title: "Invalid file",
+          title: 'Invalid file',
           description: (err as Error).message,
-          variant: "destructive",
+          variant: 'destructive',
         });
-        e.target.value = "";
+        e.target.value = '';
         return;
       }
     }
     setSelectedFile(file);
-    setFilePreview(file ? URL.createObjectURL(file) : "");
+    setFilePreview(file ? URL.createObjectURL(file) : '');
     if (file) {
       const reader = new FileReader();
       reader.onload = () => setFileDataUrl(reader.result as string);
       reader.readAsDataURL(file);
     } else {
-      setFileDataUrl("");
+      setFileDataUrl('');
     }
   };
 
@@ -176,10 +192,10 @@ export default function EventsPage() {
     setIsEditing(false);
     setEditingId(null);
     setFormData(emptyEvent);
-    setMediaUrl("");
+    setMediaUrl('');
     setSelectedFile(null);
-    setFilePreview("");
-    setFileDataUrl("");
+    setFilePreview('');
+    setFileDataUrl('');
     setIsModalOpen(true);
   };
 
@@ -193,10 +209,10 @@ export default function EventsPage() {
       location: ev.location,
       tags: ev.tags || [],
     });
-    setMediaUrl(ev.event_media?.[0]?.url || "");
+    setMediaUrl(ev.event_media?.[0]?.url || '');
     setSelectedFile(null);
-    setFilePreview("");
-    setFileDataUrl("");
+    setFilePreview('');
+    setFileDataUrl('');
     setIsModalOpen(true);
   };
 
@@ -207,7 +223,7 @@ export default function EventsPage() {
       (ev) =>
         ev.title.toLowerCase().includes(q) ||
         ev.location?.toLowerCase().includes(q) ||
-        ev.tags?.some((t) => t.toLowerCase().includes(q))
+        ev.tags?.some((t) => t.toLowerCase().includes(q)),
     );
   }, [events, search]);
 
@@ -261,28 +277,28 @@ export default function EventsPage() {
                     filteredEvents.map((event) => (
                       <TableRow key={event.id}>
                         <TableCell className="font-medium">{event.title}</TableCell>
-                        <TableCell>{format(new Date(event.event_date), "PPP")}</TableCell>
-                        <TableCell>{event.location || "-"}</TableCell>
+                        <TableCell>{format(new Date(event.event_date), 'PPP')}</TableCell>
+                        <TableCell>{event.location || '-'}</TableCell>
                         <TableCell className="space-x-1">
                           {event.tags?.map((t) => (
                             <Badge key={t} variant="secondary">
                               {t}
                             </Badge>
-                          )) || "-"}
+                          )) || '-'}
                         </TableCell>
                         <TableCell>
                           {event.event_media?.[0]?.url ? (
-                            <img src={event.event_media[0].url} alt={event.title} className="w-12 h-12 rounded object-cover" />
+                            <img
+                              src={event.event_media[0].url}
+                              alt={event.title}
+                              className="w-12 h-12 rounded object-cover"
+                            />
                           ) : (
-                            "-"
+                            '-'
                           )}
                         </TableCell>
                         <TableCell className="text-right space-x-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => startEdit(event)}
-                          >
+                          <Button variant="ghost" size="icon" onClick={() => startEdit(event)}>
                             <Pencil className="w-4 h-4" />
                           </Button>
                           <Button
@@ -313,32 +329,41 @@ export default function EventsPage() {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{isEditing ? "Edit Event" : "Add Event"}</DialogTitle>
+            <DialogTitle>{isEditing ? 'Edit Event' : 'Add Event'}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="title">Title *</Label>
-              <Input id="title" value={formData.title || ""} onChange={(e) => setFormData({ ...formData, title: e.target.value })} required />
+              <Input
+                id="title"
+                value={formData.title || ''}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                required
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="date">Date *</Label>
               <Input
                 id="date"
                 type="date"
-                value={formData.event_date || ""}
+                value={formData.event_date || ''}
                 onChange={(e) => setFormData({ ...formData, event_date: e.target.value })}
                 required
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="location">Location</Label>
-              <Input id="location" value={formData.location || ""} onChange={(e) => setFormData({ ...formData, location: e.target.value })} />
+              <Input
+                id="location"
+                value={formData.location || ''}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
-                value={formData.description || ""}
+                value={formData.description || ''}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Event details"
               />
@@ -347,28 +372,46 @@ export default function EventsPage() {
               <Label htmlFor="tags">Tags (comma separated)</Label>
               <Input
                 id="tags"
-                value={(formData.tags || []).join(", ")}
-                onChange={(e) => setFormData({ ...formData, tags: e.target.value.split(",").map((t) => t.trim()).filter(Boolean) })}
+                value={(formData.tags || []).join(', ')}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    tags: e.target.value
+                      .split(',')
+                      .map((t) => t.trim())
+                      .filter(Boolean),
+                  })
+                }
                 placeholder="art, science, fundraiser"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="media-file">Cover image (optional)</Label>
-              <Input id="media-file" type="file" accept={IMAGE_UPLOAD_ACCEPT} onChange={handleFileChange} />
+              <Input
+                id="media-file"
+                type="file"
+                accept={IMAGE_UPLOAD_ACCEPT}
+                onChange={handleFileChange}
+              />
               {filePreview ? (
                 <img src={filePreview} alt="Preview" className="w-24 h-24 rounded object-cover" />
               ) : mediaUrl ? (
                 <img src={mediaUrl} alt="Current" className="w-24 h-24 rounded object-cover" />
               ) : null}
               <Label htmlFor="media">Or image URL</Label>
-              <Input id="media" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} placeholder="https://..." />
+              <Input
+                id="media"
+                value={mediaUrl}
+                onChange={(e) => setMediaUrl(e.target.value)}
+                placeholder="https://..."
+              />
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                {isEditing ? "Update" : "Save"}
+                {isEditing ? 'Update' : 'Save'}
               </Button>
             </DialogFooter>
           </form>
@@ -377,4 +420,3 @@ export default function EventsPage() {
     </div>
   );
 }
-

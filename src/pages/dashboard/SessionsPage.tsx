@@ -1,28 +1,40 @@
-import { useState, useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { isDemoMode } from "../../lib/api";
-import { sessionsApi } from "../../services/sessionsApi";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import { Textarea } from "../../components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../../components/ui/dialog";
-import { Label } from "../../components/ui/label";
-import { Switch } from "../../components/ui/switch";
-import { useToast } from "../../hooks/use-toast";
-import { format } from "date-fns";
-import { CalendarPlus, Trash2, Edit } from "lucide-react";
-import type { Session } from "../../types/session";
-
+import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { isDemoMode } from '../../lib/api';
+import { sessionsApi } from '../../services/sessionsApi';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/dialog';
+import { Label } from '../../components/ui/label';
+import { Switch } from '../../components/ui/switch';
+import { useToast } from '../../hooks/use-toast';
+import { format } from 'date-fns';
+import { CalendarPlus, Trash2, Edit } from 'lucide-react';
+import type { Session } from '../../types/session';
 
 const emptySession: Partial<Session> = {
-  title: "",
-  session_date: "",
-  start_time: "",
-  end_time: "",
-  location: "",
-  notes: "",
+  title: '',
+  session_date: '',
+  start_time: '',
+  end_time: '',
+  location: '',
+  notes: '',
   rsvp_enabled: false,
 };
 
@@ -31,18 +43,18 @@ export default function SessionsPage() {
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<Session>>(emptySession);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
   const { data: sessions, isLoading } = useQuery({
-    queryKey: ["sessions"],
+    queryKey: ['sessions'],
     queryFn: () => sessionsApi.getAll(),
   });
 
   const saveMutation = useMutation({
     mutationFn: async (payload: Partial<Session>) => {
-      if (!payload.session_date) throw new Error("Date is required");
+      if (!payload.session_date) throw new Error('Date is required');
       const sessionData = {
-        title: payload.title || "Untitled Session",
+        title: payload.title || 'Untitled Session',
         session_date: payload.session_date,
         start_time: payload.start_time || undefined,
         end_time: payload.end_time || undefined,
@@ -53,21 +65,31 @@ export default function SessionsPage() {
       await sessionsApi.save(payload.id ? { ...sessionData, id: payload.id } : sessionData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sessions"] });
-      toast({ title: formData.id ? "Session updated" : "Session created" });
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
+      toast({ title: formData.id ? 'Session updated' : 'Session created' });
       setIsModalOpen(false);
       resetForm();
     },
-    onError: (error) => toast({ title: "Error saving session", description: (error as Error).message, variant: "destructive" }),
+    onError: (error) =>
+      toast({
+        title: 'Error saving session',
+        description: (error as Error).message,
+        variant: 'destructive',
+      }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => sessionsApi.remove(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sessions"] });
-      toast({ title: "Session deleted" });
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
+      toast({ title: 'Session deleted' });
     },
-    onError: (error) => toast({ title: "Error deleting session", description: (error as Error).message, variant: "destructive" }),
+    onError: (error) =>
+      toast({
+        title: 'Error deleting session',
+        description: (error as Error).message,
+        variant: 'destructive',
+      }),
   });
 
   const resetForm = () => {
@@ -91,16 +113,18 @@ export default function SessionsPage() {
   const filteredSessions = useMemo(() => {
     if (!sessions) return [];
     const q = search.toLowerCase();
-    const mappedSession = sessions.map(s=>{
-      const yesCount = s.session_rsvps.filter((rsvp:{response: 'yes'|'no'}) => rsvp.response === 'yes')?.length
-      return {...s, yes: yesCount}
-    })
+    const mappedSession = sessions.map((s) => {
+      const yesCount = s.session_rsvps.filter(
+        (rsvp: { response: 'yes' | 'no' }) => rsvp.response === 'yes',
+      )?.length;
+      return { ...s, yes: yesCount };
+    });
     return mappedSession.filter(
       (s) =>
         s.title?.toLowerCase().includes(q) ||
         s.session_date.toLowerCase().includes(q) ||
         s.location?.toLowerCase().includes(q) ||
-        s.notes?.toLowerCase().includes(q)
+        s.notes?.toLowerCase().includes(q),
     );
   }, [sessions, search]);
 
@@ -116,7 +140,12 @@ export default function SessionsPage() {
           <h1 className="text-2xl font-bold text-foreground">Sessions</h1>
           <p className="text-muted-foreground">Plan and manage learning sessions</p>
         </div>
-        <Button onClick={() => { resetForm(); setIsModalOpen(true); }}>
+        <Button
+          onClick={() => {
+            resetForm();
+            setIsModalOpen(true);
+          }}
+        >
           <CalendarPlus className="w-4 h-4 mr-2" />
           Create Session
         </Button>
@@ -158,16 +187,20 @@ export default function SessionsPage() {
                   ) : filteredSessions.length ? (
                     filteredSessions.map((session) => (
                       <TableRow key={session.id}>
-                        <TableCell className="font-medium">{session.title || "Untitled"}</TableCell>
-                        <TableCell>{format(new Date(session.session_date), "PPP")}</TableCell>
+                        <TableCell className="font-medium">{session.title || 'Untitled'}</TableCell>
+                        <TableCell>{format(new Date(session.session_date), 'PPP')}</TableCell>
                         <TableCell>
-                          {session.start_time ? `${session.start_time} - ${session.end_time || "TBD"}` : "TBD"}
+                          {session.start_time
+                            ? `${session.start_time} - ${session.end_time || 'TBD'}`
+                            : 'TBD'}
                         </TableCell>
-                        <TableCell>{session.location || "-"}</TableCell>
+                        <TableCell>{session.location || '-'}</TableCell>
                         <TableCell>
                           {session.rsvp_enabled ? (
                             <div className="flex gap-2">
-                              <span className="text-green-600 font-medium">{session.yes || 0} Yes</span>
+                              <span className="text-green-600 font-medium">
+                                {session.yes || 0} Yes
+                              </span>
                             </div>
                           ) : (
                             <span className="text-muted-foreground text-xs">Disabled</span>
@@ -175,11 +208,7 @@ export default function SessionsPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleEdit(session)}
-                            >
+                            <Button variant="ghost" size="icon" onClick={() => handleEdit(session)}>
                               <Edit className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                             </Button>
                             <Button
@@ -206,28 +235,29 @@ export default function SessionsPage() {
               </Table>
             </div>
           </div>
-          {
-            isDemoMode && (
-              <p className="text-xs text-muted-foreground mt-3">Demo mode data is stored locally.</p>
-            )
-          }
-        </CardContent >
-      </Card >
+          {isDemoMode && (
+            <p className="text-xs text-muted-foreground mt-3">Demo mode data is stored locally.</p>
+          )}
+        </CardContent>
+      </Card>
 
-      <Dialog open={isModalOpen} onOpenChange={(open) => {
-        if (!open) resetForm();
-        setIsModalOpen(open);
-      }}>
+      <Dialog
+        open={isModalOpen}
+        onOpenChange={(open) => {
+          if (!open) resetForm();
+          setIsModalOpen(open);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{formData.id ? "Edit Session" : "Create Session"}</DialogTitle>
+            <DialogTitle>{formData.id ? 'Edit Session' : 'Create Session'}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>
               <Input
                 id="title"
-                value={formData.title || ""}
+                value={formData.title || ''}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="e.g. Weekly Math Session"
                 required
@@ -238,7 +268,9 @@ export default function SessionsPage() {
               <div className="flex items-center justify-between border p-3 rounded-lg">
                 <div className="space-y-0.5">
                   <Label htmlFor="rsvp">Enable Attendance Poll</Label>
-                  <p className="text-xs text-muted-foreground">Volunteers can RSVP "Yes/No/Maybe"</p>
+                  <p className="text-xs text-muted-foreground">
+                    Volunteers can RSVP "Yes/No/Maybe"
+                  </p>
                 </div>
                 <Switch
                   id="rsvp"
@@ -253,7 +285,7 @@ export default function SessionsPage() {
               <Input
                 id="date"
                 type="date"
-                value={formData.session_date || ""}
+                value={formData.session_date || ''}
                 onChange={(e) => setFormData({ ...formData, session_date: e.target.value })}
                 required
               />
@@ -264,7 +296,7 @@ export default function SessionsPage() {
                 <Input
                   id="start"
                   type="time"
-                  value={formData.start_time || ""}
+                  value={formData.start_time || ''}
                   onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
                 />
               </div>
@@ -273,7 +305,7 @@ export default function SessionsPage() {
                 <Input
                   id="end"
                   type="time"
-                  value={formData.end_time || ""}
+                  value={formData.end_time || ''}
                   onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
                 />
               </div>
@@ -282,7 +314,7 @@ export default function SessionsPage() {
               <Label htmlFor="location">Location</Label>
               <Input
                 id="location"
-                value={formData.location || ""}
+                value={formData.location || ''}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                 placeholder="Community Centre"
               />
@@ -291,7 +323,7 @@ export default function SessionsPage() {
               <Label htmlFor="notes">Notes</Label>
               <Textarea
                 id="notes"
-                value={formData.notes || ""}
+                value={formData.notes || ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 placeholder="Agenda or materials"
               />
@@ -301,13 +333,12 @@ export default function SessionsPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={saveMutation.isPending}>
-                {formData.id ? "Update" : "Create"}
+                {formData.id ? 'Update' : 'Create'}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
-    </div >
+    </div>
   );
 }
-

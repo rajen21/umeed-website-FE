@@ -1,58 +1,58 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Heart, Clock, Users, BookOpen, CheckCircle } from "lucide-react";
-import { Section, SectionHeader } from "../components/ui/section";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
-import { Label } from "../components/ui/label";
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Heart, Clock, Users, BookOpen, CheckCircle } from 'lucide-react';
+import { Section, SectionHeader } from '../components/ui/section';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Textarea } from '../components/ui/textarea';
+import { Label } from '../components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../components/ui/select";
-import { useToast } from "../hooks/use-toast";
-import { applicationsApi } from "../services/applicationsApi";
-import { logApplicationToSheet } from "../services/emailService";
+} from '../components/ui/select';
+import { useToast } from '../hooks/use-toast';
+import { applicationsApi } from '../services/applicationsApi';
+import { logApplicationToSheet } from '../services/emailService';
 
 const benefits = [
   {
     icon: Heart,
-    title: "Make a Difference",
+    title: 'Make a Difference',
     description: "Directly impact children's lives and their future prospects.",
   },
   {
     icon: Clock,
-    title: "Flexible Commitment",
-    description: "Just a few hours every Sunday fits into any schedule.",
+    title: 'Flexible Commitment',
+    description: 'Just a few hours every Sunday fits into any schedule.',
   },
   {
     icon: Users,
-    title: "Join a Community",
-    description: "Connect with like-minded individuals passionate about education.",
+    title: 'Join a Community',
+    description: 'Connect with like-minded individuals passionate about education.',
   },
   {
     icon: BookOpen,
-    title: "Develop Skills",
-    description: "Enhance your communication, leadership, and teaching abilities.",
+    title: 'Develop Skills',
+    description: 'Enhance your communication, leadership, and teaching abilities.',
   },
 ];
 
 const subjects = [
-  "Mathematics",
-  "English",
-  "Science",
-  "Hindi",
-  "Social Studies",
-  "Computer Basics",
-  "Art & Craft",
-  "General Knowledge",
+  'Mathematics',
+  'English',
+  'Science',
+  'Hindi',
+  'Social Studies',
+  'Computer Basics',
+  'Art & Craft',
+  'General Knowledge',
 ];
 
-const languageOptions = ["English", "Gujarati", "Hindi", "Others"];
+const languageOptions = ['English', 'Gujarati', 'Hindi', 'Others'];
 
 const Volunteer = () => {
   const { toast } = useToast();
@@ -60,17 +60,17 @@ const Volunteer = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    age: "",
-    gender: "",
-    address: "",
-    occupation: "",
+    fullName: '',
+    email: '',
+    phone: '',
+    age: '',
+    gender: '',
+    address: '',
+    occupation: '',
     skills: [] as string[],
     languages: [] as string[],
-    availability: "",
-    motivation: "",
+    availability: '',
+    motivation: '',
   });
 
   // Scroll to hash section on page load
@@ -106,7 +106,7 @@ const Volunteer = () => {
         motivation: formData.motivation || null,
         skills_subjects: skills_subjects.length ? skills_subjects : null,
         preferred_languages: preferred_languages.length ? preferred_languages : null,
-        status: "pending",
+        status: 'pending',
       });
 
       void logApplicationToSheet({
@@ -118,16 +118,16 @@ const Volunteer = () => {
         gender: formData.gender || null,
         address: formData.address,
         occupation: formData.occupation || null,
-        skills: skills_subjects.join(", "),
-        languages: preferred_languages.join(", "),
+        skills: skills_subjects.join(', '),
+        languages: preferred_languages.join(', '),
         availability: formData.availability || null,
         motivation: formData.motivation || null,
-        status: "pending",
+        status: 'pending',
       });
 
       setSubmitted(true);
     } catch (err) {
-      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
+      toast({ title: 'Error', description: (err as Error).message, variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -166,8 +166,8 @@ const Volunteer = () => {
             Thank You for Applying!
           </h2>
           <p className="text-muted-foreground mb-6">
-            We've received your volunteer application. Our team will review it
-            and get back to you within 3-5 business days.
+            We've received your volunteer application. Our team will review it and get back to you
+            within 3-5 business days.
           </p>
           <Button onClick={() => setSubmitted(false)} variant="outline">
             Submit Another Application
@@ -195,8 +195,8 @@ const Volunteer = () => {
               Become a Volunteer
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Share your knowledge and make a lasting impact on underprivileged
-              children's lives. No prior teaching experience required.
+              Share your knowledge and make a lasting impact on underprivileged children's lives. No
+              prior teaching experience required.
             </p>
           </motion.div>
         </div>
@@ -225,9 +225,7 @@ const Volunteer = () => {
               <h3 className="font-display text-lg font-semibold text-foreground mb-2">
                 {benefit.title}
               </h3>
-              <p className="text-muted-foreground text-sm">
-                {benefit.description}
-              </p>
+              <p className="text-muted-foreground text-sm">{benefit.description}</p>
             </motion.div>
           ))}
         </div>
@@ -257,9 +255,7 @@ const Volunteer = () => {
                   <Input
                     id="fullName"
                     value={formData.fullName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, fullName: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                     placeholder="Enter your full name"
                     required
                   />
@@ -270,9 +266,7 @@ const Volunteer = () => {
                     id="email"
                     type="email"
                     value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="your@email.com"
                     required
                   />
@@ -286,9 +280,7 @@ const Volunteer = () => {
                     id="phone"
                     type="tel"
                     value={formData.phone}
-                    onChange={(e) =>
-                      setFormData({ ...formData, phone: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
                     required
                   />
@@ -301,9 +293,7 @@ const Volunteer = () => {
                     min="16"
                     max="80"
                     value={formData.age}
-                    onChange={(e) =>
-                      setFormData({ ...formData, age: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, age: e.target.value })}
                     placeholder="25"
                     required
                   />
@@ -312,9 +302,7 @@ const Volunteer = () => {
                   <Label>Gender *</Label>
                   <Select
                     value={formData.gender}
-                    onValueChange={(value) =>
-                      setFormData({ ...formData, gender: value })
-                    }
+                    onValueChange={(value) => setFormData({ ...formData, gender: value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select" />
@@ -334,9 +322,7 @@ const Volunteer = () => {
                 <Input
                   id="address"
                   value={formData.address}
-                  onChange={(e) =>
-                    setFormData({ ...formData, address: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Your area and city"
                   required
                 />
@@ -348,9 +334,7 @@ const Volunteer = () => {
                   <Input
                     id="occupation"
                     value={formData.occupation}
-                    onChange={(e) =>
-                      setFormData({ ...formData, occupation: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
                     placeholder="e.g., Student, IT Professional"
                   />
                 </div>
@@ -365,9 +349,10 @@ const Volunteer = () => {
                           onClick={() => toggleLanguage(lang)}
                           className={`
                             px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-all duration-200 select-none border shadow-sm
-                            ${isSelected
-                              ? "bg-umeed-yellow text-slate-900 border-umeed-yellow shadow-md transform scale-105"
-                              : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                            ${
+                              isSelected
+                                ? 'bg-umeed-yellow text-slate-900 border-umeed-yellow shadow-md transform scale-105'
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                             }
                           `}
                         >
@@ -391,9 +376,10 @@ const Volunteer = () => {
                         onClick={() => toggleSkill(subject)}
                         className={`
                           px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-all duration-200 select-none border shadow-sm
-                          ${isSelected
-                            ? "bg-umeed-yellow text-slate-900 border-umeed-yellow shadow-md transform scale-105"
-                            : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                          ${
+                            isSelected
+                              ? 'bg-umeed-yellow text-slate-900 border-umeed-yellow shadow-md transform scale-105'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                           }
                         `}
                       >
@@ -409,50 +395,35 @@ const Volunteer = () => {
                 <Label>Availability *</Label>
                 <Select
                   value={formData.availability}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, availability: value })
-                  }
+                  onValueChange={(value) => setFormData({ ...formData, availability: value })}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select your availability" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="every-sunday">Every Sunday</SelectItem>
-                    <SelectItem value="alternate-sundays">
-                      Alternate Sundays
-                    </SelectItem>
+                    <SelectItem value="alternate-sundays">Alternate Sundays</SelectItem>
                     <SelectItem value="once-month">Once a month</SelectItem>
-                    <SelectItem value="special-events">
-                      Special events only
-                    </SelectItem>
+                    <SelectItem value="special-events">Special events only</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {/* Motivation */}
               <div className="space-y-2">
-                <Label htmlFor="motivation">
-                  Why do you want to volunteer? *
-                </Label>
+                <Label htmlFor="motivation">Why do you want to volunteer? *</Label>
                 <Textarea
                   id="motivation"
                   value={formData.motivation}
-                  onChange={(e) =>
-                    setFormData({ ...formData, motivation: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, motivation: e.target.value })}
                   placeholder="Share your motivation for joining UMEED..."
                   rows={4}
                   required
                 />
               </div>
 
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Submitting..." : "Submit Application"}
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? 'Submitting...' : 'Submit Application'}
               </Button>
             </form>
           </motion.div>

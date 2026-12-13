@@ -110,9 +110,7 @@ export const attendanceApi = {
       .then((r) => r.data),
 
   markStudentAttendance: (data: MarkStudentPayload) =>
-    apiClient
-      .post('/student_attendance', studentAttendanceBody(data))
-      .then((r) => r.data),
+    apiClient.post('/student_attendance', studentAttendanceBody(data)).then((r) => r.data),
 
   /** Upsert many student rows for one session (fewer round-trips on mobile). */
   markStudentAttendanceBulk: (
@@ -139,9 +137,7 @@ export const attendanceApi = {
       .then((r) => r.data),
 
   markVolunteerAttendance: (data: MarkVolunteerPayload) =>
-    apiClient
-      .post('/volunteer_attendance', volunteerAttendanceBody(data))
-      .then((r) => r.data),
+    apiClient.post('/volunteer_attendance', volunteerAttendanceBody(data)).then((r) => r.data),
 
   markVolunteerAttendanceBulk: (
     session_id: string,
@@ -166,12 +162,9 @@ export const attendanceApi = {
 
   getAssignmentsByStudent: (studentId: string) =>
     apiClient
-      .get<SessionAssignment[] | SessionAssignment | null>(
-        '/student_attendance/assignments',
-        {
-          params: { student_id: studentId },
-        },
-      )
+      .get<SessionAssignment[] | SessionAssignment | null>('/student_attendance/assignments', {
+        params: { student_id: studentId },
+      })
       .then((r) => {
         if (Array.isArray(r.data)) return r.data;
         return r.data ? [r.data] : [];
@@ -235,9 +228,7 @@ export const attendanceApi = {
       .then((r) => r.data),
 
   deleteAssignment: (id: string) =>
-    apiClient
-      .delete(`/student_attendance/assignments/${id}`)
-      .then((r) => r.data),
+    apiClient.delete(`/student_attendance/assignments/${id}`).then((r) => r.data),
 };
 
 async function saveWithBulkFallback<T extends { status: string }>(
@@ -252,8 +243,7 @@ async function saveWithBulkFallback<T extends { status: string }>(
     await bulk(session_id, changes);
     return;
   } catch (error: unknown) {
-    const status = (error as { response?: { status?: number } }).response
-      ?.status;
+    const status = (error as { response?: { status?: number } }).response?.status;
     // Older API without /bulk — fall back to small batched single marks
     if (status !== 404 && status !== 405) throw error;
   }
@@ -309,8 +299,7 @@ export function attendanceRecordToMap(
       volunteerId?: string;
     };
     const personId =
-      raw[personKey] ??
-      (personKey === 'student_id' ? raw.studentId : raw.volunteerId);
+      raw[personKey] ?? (personKey === 'student_id' ? raw.studentId : raw.volunteerId);
     if (personId && raw.status) {
       map[personId] = raw.status;
     }
@@ -339,8 +328,7 @@ export async function createAssignmentsForVolunteer(
       ...details,
     });
   } catch (error: unknown) {
-    const status = (error as { response?: { status?: number } }).response
-      ?.status;
+    const status = (error as { response?: { status?: number } }).response?.status;
     // Older API without /assignments/bulk — fall back to sequential single calls
     // so concurrent transactions do not contend on the same volunteer lock.
     if (status !== 404 && status !== 405) throw error;
@@ -361,8 +349,7 @@ export async function createAssignmentsForVolunteer(
       });
       created += 1;
     } catch (error: unknown) {
-      const status = (error as { response?: { status?: number } }).response
-        ?.status;
+      const status = (error as { response?: { status?: number } }).response?.status;
       if (status === 409) {
         skipped += 1;
       } else {

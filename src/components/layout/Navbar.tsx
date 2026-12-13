@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { cn } from "../../lib/utils";
-import { ModeToggle } from "../../components/ModeToggle";
-import { useAuth } from "../../contexts/AuthContext";
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { cn } from '../../lib/utils';
+import { ModeToggle } from '../../components/ModeToggle';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,17 +13,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../../components/ui/dropdown-menu";
+} from '../../components/ui/dropdown-menu';
 
 const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/programs", label: "Programs" },
-  { href: "/events", label: "Events" },
-  { href: "/notices", label: "Notices" },
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/programs', label: 'Programs' },
+  { href: '/events', label: 'Events' },
+  { href: '/notices', label: 'Notices' },
 
-
-  { href: "/contact", label: "Contact" },
+  { href: '/contact', label: 'Contact' },
 ];
 
 export function Navbar() {
@@ -38,15 +37,9 @@ export function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group">
             <div className="w-10 h-10 rounded-full overflow-hidden bg-white dark:bg-transparent shrink-0">
-              <img
-                src="/logo.png"
-                alt="UMEED Logo"
-                className="w-full h-full object-cover"
-              />
+              <img src="/logo.png" alt="UMEED Logo" className="w-full h-full object-cover" />
             </div>
-            <span className="font-display text-xl font-semibold text-foreground">
-              UMEED
-            </span>
+            <span className="font-display text-xl font-semibold text-foreground">UMEED</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -56,10 +49,10 @@ export function Navbar() {
                 key={link.href}
                 to={link.href}
                 className={cn(
-                  "px-4 py-2 text-sm font-medium rounded-lg transition-colors",
+                  'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
                   location.pathname === link.href
-                    ? "text-primary bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    ? 'text-primary bg-primary/10'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted',
                 )}
               >
                 {link.label}
@@ -78,20 +71,23 @@ export function Navbar() {
                       <User className="w-4 h-4" />
                     </div>
                     <div className="flex flex-col items-start text-xs">
-                      <span className="font-medium">{user.fullName?.split(' ')[0] || "User"}</span>
+                      <span className="font-medium">{user.fullName?.split(' ')[0] || 'User'}</span>
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel>
                     <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">{user.fullName || "User"}</p>
+                      <p className="text-sm font-medium leading-none">{user.fullName || 'User'}</p>
                       <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link to="/dashboard/profile" className="cursor-pointer w-full flex items-center">
+                    <Link
+                      to="/dashboard/profile"
+                      className="cursor-pointer w-full flex items-center"
+                    >
                       <User className="mr-2 h-4 w-4" />
                       Profile
                     </Link>
@@ -103,7 +99,10 @@ export function Navbar() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => signOut()} className="cursor-pointer text-destructive focus:text-destructive">
+                  <DropdownMenuItem
+                    onClick={() => signOut()}
+                    className="cursor-pointer text-destructive focus:text-destructive"
+                  >
                     <LogOut className="mr-2 h-4 w-4" />
                     Log out
                   </DropdownMenuItem>
@@ -137,7 +136,7 @@ export function Navbar() {
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
+            animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             className="md:hidden bg-background border-b border-border"
           >
@@ -148,10 +147,10 @@ export function Navbar() {
                   to={link.href}
                   onClick={() => setIsOpen(false)}
                   className={cn(
-                    "block px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+                    'block px-4 py-3 rounded-lg text-sm font-medium transition-colors',
                     location.pathname === link.href
-                      ? "text-primary bg-primary/10"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      ? 'text-primary bg-primary/10'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted',
                   )}
                 >
                   {link.label}
@@ -165,7 +164,7 @@ export function Navbar() {
                 {user ? (
                   <>
                     <div className="px-4 pb-2 border-b border-border/50 mb-2">
-                      <p className="text-sm font-medium">{user.fullName || "User"}</p>
+                      <p className="text-sm font-medium">{user.fullName || 'User'}</p>
                       <p className="text-xs text-muted-foreground">{user.email}</p>
                     </div>
                     <Button variant="outline" className="w-full justify-start gap-2" asChild>
@@ -173,7 +172,14 @@ export function Navbar() {
                         <LayoutDashboard className="w-4 h-4" /> Dashboard
                       </Link>
                     </Button>
-                    <Button variant="destructive" className="w-full justify-start gap-2" onClick={() => { signOut(); setIsOpen(false); }}>
+                    <Button
+                      variant="destructive"
+                      className="w-full justify-start gap-2"
+                      onClick={() => {
+                        signOut();
+                        setIsOpen(false);
+                      }}
+                    >
                       <LogOut className="w-4 h-4" /> Log out
                     </Button>
                   </>

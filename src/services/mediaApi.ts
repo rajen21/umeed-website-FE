@@ -1,8 +1,6 @@
 import apiClient from '../lib/apiClient';
 
-const BASE_URL =
-  import.meta.env.VITE_API_URL?.replace(/\/api$/, '') ||
-  'http://localhost:3001';
+const BASE_URL = import.meta.env.VITE_API_URL?.replace(/\/api$/, '') || 'http://localhost:3001';
 
 export const MAX_MEDIA_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB (matches backend)
 
@@ -21,10 +19,7 @@ export const ALLOWED_MEDIA_MIME_TYPES = [
 ] as const;
 
 export const IMAGE_UPLOAD_ACCEPT = ALLOWED_IMAGE_MIME_TYPES.join(',');
-export const DOCUMENT_UPLOAD_ACCEPT = [
-  'application/pdf',
-  ...ALLOWED_IMAGE_MIME_TYPES,
-].join(',');
+export const DOCUMENT_UPLOAD_ACCEPT = ['application/pdf', ...ALLOWED_IMAGE_MIME_TYPES].join(',');
 
 /**
  * Validates file type and size before uploading, matching backend limits.
@@ -60,11 +55,7 @@ export interface MediaItem {
 }
 
 export const mediaApi = {
-  upload: async (
-    file: File | Blob,
-    caption?: string,
-    folder?: string,
-  ): Promise<MediaItem> => {
+  upload: async (file: File | Blob, caption?: string, folder?: string): Promise<MediaItem> => {
     validateMediaFile(file);
 
     const formData = new FormData();
@@ -72,20 +63,15 @@ export const mediaApi = {
       formData.append('file', file);
     } else {
       const ext = file.type === 'image/png' ? 'png' : 'jpg';
-      const fallbackName =
-        caption && /\.[a-z0-9]+$/i.test(caption) ? caption : `upload.${ext}`;
+      const fallbackName = caption && /\.[a-z0-9]+$/i.test(caption) ? caption : `upload.${ext}`;
       formData.append('file', file, fallbackName);
     }
     if (caption) formData.append('caption', caption);
     if (folder) formData.append('folder', folder);
 
-    const { data } = await apiClient.post<MediaItem>(
-      '/media/upload',
-      formData,
-      {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      },
-    );
+    const { data } = await apiClient.post<MediaItem>('/media/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return data;
   },
 

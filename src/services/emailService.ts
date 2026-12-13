@@ -75,10 +75,7 @@ export const logApplicationToSheet = (data: ApplicationSheetPayload) =>
     status: data.status || 'pending',
   });
 
-export const updateApplicationStatusInSheet = (
-  applicationId: string,
-  status: string,
-) =>
+export const updateApplicationStatusInSheet = (applicationId: string, status: string) =>
   callAppsScriptSafe({
     action: 'updateApplication',
     applicationId,

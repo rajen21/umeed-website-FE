@@ -8,13 +8,7 @@ import { noticesApi } from '../services/noticesApi';
 import { attendanceApi } from '../services/attendanceApi';
 import apiClient from '../lib/apiClient';
 import { sortByName } from '../lib/utils';
-import {
-  subMonths,
-  format,
-  startOfMonth,
-  endOfMonth,
-  eachMonthOfInterval,
-} from 'date-fns';
+import { subMonths, format, startOfMonth, endOfMonth, eachMonthOfInterval } from 'date-fns';
 import type { Session } from '../types/session';
 
 export function useStats() {
@@ -28,17 +22,11 @@ export function useStats() {
         applicationsApi.getAll(),
       ]);
 
-      const activeStudents = students.filter(
-        (s: any) => s.status === 'active',
-      ).length;
-      const activeVolunteers = volunteers.filter(
-        (v: any) => v.status === 'approved',
-      ).length;
+      const activeStudents = students.filter((s: any) => s.status === 'active').length;
+      const activeVolunteers = volunteers.filter((v: any) => v.status === 'approved').length;
       const totalVolunteers = volunteers.length;
       const totalSessions = sessions.length;
-      const pendingApplications = applications.filter(
-        (a: any) => a.status === 'pending',
-      ).length;
+      const pendingApplications = applications.filter((a: any) => a.status === 'pending').length;
 
       const now = new Date();
       const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -78,11 +66,7 @@ export function useStudentGrowth() {
         const count = students.filter((s: any) => {
           if (!s.created_at) return false;
           const created = new Date(s.created_at);
-          return (
-            created >= monthStart &&
-            created <= monthEnd &&
-            created >= sixMonthsAgo
-          );
+          return created >= monthStart && created <= monthEnd && created >= sixMonthsAgo;
         }).length;
 
         return { name: monthStr, students: count };
@@ -127,9 +111,7 @@ export function useUpcomingSessions(limit = 5) {
       const sessions = await sessionsApi.getAll();
       return sessions
         .filter((s: Session) => s.session_date >= today)
-        .sort((a: Session, b: Session) =>
-          a.session_date.localeCompare(b.session_date),
-        )
+        .sort((a: Session, b: Session) => a.session_date.localeCompare(b.session_date))
         .slice(0, limit);
     },
   });
@@ -142,18 +124,14 @@ export function useRecentEvents(limit = 5) {
       const events = await eventsApi.getAll();
       return events
         .sort(
-          (a: any, b: any) =>
-            new Date(b.event_date).getTime() - new Date(a.event_date).getTime(),
+          (a: any, b: any) => new Date(b.event_date).getTime() - new Date(a.event_date).getTime(),
         )
         .slice(0, limit);
     },
   });
 }
 
-export function useRecentNotices(
-  limit = 5,
-  visibility?: 'public' | 'internal',
-) {
+export function useRecentNotices(limit = 5, visibility?: 'public' | 'internal') {
   return useQuery({
     queryKey: ['recent-notices', limit, visibility],
     queryFn: async () => {
@@ -161,12 +139,8 @@ export function useRecentNotices(
       const notices = await noticesApi.getAll(params);
       return notices
         .sort((a: any, b: any) => {
-          const dateA = a.published_date
-            ? new Date(a.published_date).getTime()
-            : 0;
-          const dateB = b.published_date
-            ? new Date(b.published_date).getTime()
-            : 0;
+          const dateA = a.published_date ? new Date(a.published_date).getTime() : 0;
+          const dateB = b.published_date ? new Date(b.published_date).getTime() : 0;
           return dateB - dateA;
         })
         .slice(0, limit);
@@ -182,8 +156,7 @@ export function useAttendanceStats() {
       const sessions = allSessions
         .sort(
           (a: Session, b: Session) =>
-            new Date(b.session_date).getTime() -
-            new Date(a.session_date).getTime(),
+            new Date(b.session_date).getTime() - new Date(a.session_date).getTime(),
         )
         .slice(0, 8)
         .reverse();
@@ -195,9 +168,7 @@ export function useAttendanceStats() {
           const attendance = await attendanceApi.getStudentAttendance({
             session_id: session.id,
           });
-          const present = attendance.filter(
-            (a: any) => a.status === 'present',
-          ).length;
+          const present = attendance.filter((a: any) => a.status === 'present').length;
           const total = attendance.length || 1;
           const rate = Math.round((present / total) * 100);
 
@@ -212,10 +183,7 @@ export function useAttendanceStats() {
       );
 
       const avgAttendance = chartData.length
-        ? Math.round(
-            chartData.reduce((acc, d) => acc + d.attendance, 0) /
-              chartData.length,
-          )
+        ? Math.round(chartData.reduce((acc, d) => acc + d.attendance, 0) / chartData.length)
         : 0;
 
       return { chartData, avgAttendance };
@@ -243,9 +211,7 @@ export function useVolunteerStats(volunteerId: string | null) {
         sessions: sessionMap.get(a.session_id) || null,
       }));
 
-      const totalSessionsAttended = attendance.filter(
-        (a: any) => a.status === 'present',
-      ).length;
+      const totalSessionsAttended = attendance.filter((a: any) => a.status === 'present').length;
       const totalSessionsAssigned = attendance.length;
       const attendanceRate =
         totalSessionsAssigned > 0
@@ -258,9 +224,8 @@ export function useVolunteerStats(volunteerId: string | null) {
       const nextSessionData =
         allSessions
           .filter((s: Session) => s.session_date >= today)
-          .sort((a: Session, b: Session) =>
-            a.session_date.localeCompare(b.session_date),
-          )[0] || null;
+          .sort((a: Session, b: Session) => a.session_date.localeCompare(b.session_date))[0] ||
+        null;
 
       let userRsvp: string | null = null;
       if (nextSessionData && (nextSessionData as any).rsvp_enabled) {
@@ -268,25 +233,19 @@ export function useVolunteerStats(volunteerId: string | null) {
           const { data: rsvps } = await apiClient.get('/session_rsvps', {
             params: { session_id: nextSessionData.id },
           });
-          const mine = (rsvps || []).find(
-            (r: any) => r.volunteer_id === volunteerId,
-          );
+          const mine = (rsvps || []).find((r: any) => r.volunteer_id === volunteerId);
           userRsvp = mine?.status ?? null;
         } catch {
           userRsvp = null;
         }
       }
 
-      const nextSession = nextSessionData
-        ? { ...nextSessionData, userRsvp }
-        : null;
+      const nextSession = nextSessionData ? { ...nextSessionData, userRsvp } : null;
 
       // Attendance chart (last 6 months)
       const sixMonthsAgo = subMonths(new Date(), 6);
       const recentAttendance = attendance.filter((a: any) => {
-        const sessionDate = a.sessions?.session_date
-          ? new Date(a.sessions.session_date)
-          : null;
+        const sessionDate = a.sessions?.session_date ? new Date(a.sessions.session_date) : null;
         return sessionDate && sessionDate >= sixMonthsAgo;
       });
 
@@ -301,30 +260,24 @@ export function useVolunteerStats(volunteerId: string | null) {
         const monthEnd = endOfMonth(date);
 
         const sessionsInMonth = recentAttendance.filter((a: any) => {
-          const d = a.sessions?.session_date
-            ? new Date(a.sessions.session_date)
-            : null;
+          const d = a.sessions?.session_date ? new Date(a.sessions.session_date) : null;
           return d && d >= monthStart && d <= monthEnd;
         });
 
-        const presentCount = sessionsInMonth.filter(
-          (a: any) => a.status === 'present',
-        ).length;
+        const presentCount = sessionsInMonth.filter((a: any) => a.status === 'present').length;
         const totalCount = sessionsInMonth.length;
 
         return {
           name: monthStr,
           present: presentCount,
           total: totalCount,
-          attendance:
-            totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0,
+          attendance: totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0,
         };
       });
 
       const activeDays = (volunteer as any)?.created_at
         ? Math.floor(
-            (new Date().getTime() -
-              new Date((volunteer as any).created_at).getTime()) /
+            (new Date().getTime() - new Date((volunteer as any).created_at).getTime()) /
               (1000 * 60 * 60 * 24),
           )
         : 0;
@@ -341,10 +294,7 @@ export function useVolunteerStats(volunteerId: string | null) {
   });
 }
 
-export function useNotifications(
-  limit = 10,
-  visibility?: 'public' | 'internal',
-) {
+export function useNotifications(limit = 10, visibility?: 'public' | 'internal') {
   return useQuery({
     queryKey: ['notifications', limit, visibility],
     queryFn: async () => {
@@ -358,19 +308,13 @@ export function useNotifications(
 
       const upcomingSessions = sessions
         .filter((s: Session) => s.session_date >= today)
-        .sort((a: Session, b: Session) =>
-          a.session_date.localeCompare(b.session_date),
-        )
+        .sort((a: Session, b: Session) => a.session_date.localeCompare(b.session_date))
         .slice(0, 5);
 
       const sortedNotices = notices
         .sort((a: any, b: any) => {
-          const dateA = a.published_date
-            ? new Date(a.published_date).getTime()
-            : 0;
-          const dateB = b.published_date
-            ? new Date(b.published_date).getTime()
-            : 0;
+          const dateA = a.published_date ? new Date(a.published_date).getTime() : 0;
+          const dateB = b.published_date ? new Date(b.published_date).getTime() : 0;
           return dateB - dateA;
         })
         .slice(0, limit);
@@ -407,10 +351,7 @@ export function useSessionDetailedRSVPs(sessionId: string | null) {
       const { data } = await apiClient.get('/session_rsvps', {
         params: { session_id: sessionId },
       });
-      return sortByName(
-        (data as any[]) || [],
-        (rsvp: any) => rsvp.volunteers?.name,
-      );
+      return sortByName((data as any[]) || [], (rsvp: any) => rsvp.volunteers?.name);
     },
   });
 }

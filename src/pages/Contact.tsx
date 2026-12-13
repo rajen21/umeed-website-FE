@@ -1,21 +1,21 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
-import { Section } from "../components/ui/section";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
-import { Label } from "../components/ui/label";
-import { useToast } from "../hooks/use-toast";
-import { contactApi } from "../services/contactApi";
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { Section } from '../components/ui/section';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Textarea } from '../components/ui/textarea';
+import { Label } from '../components/ui/label';
+import { useToast } from '../hooks/use-toast';
+import { contactApi } from '../services/contactApi';
 
 const Contact = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
+    name: '',
+    email: '',
+    message: '',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,15 +23,19 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      await contactApi.send({ name: formData.name, email: formData.email, message: formData.message });
+      await contactApi.send({
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+      });
 
       toast({
-        title: "Message Sent!",
+        title: 'Message Sent!',
         description: "Thank you for reaching out. We'll get back to you soon.",
       });
-      setFormData({ name: "", email: "", message: "" });
+      setFormData({ name: '', email: '', message: '' });
     } catch (err) {
-      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
+      toast({ title: 'Error', description: (err as Error).message, variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -55,8 +59,8 @@ const Contact = () => {
               Get in Touch
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Have questions or want to learn more about how you can help? We'd
-              love to hear from you.
+              Have questions or want to learn more about how you can help? We'd love to hear from
+              you.
             </p>
           </motion.div>
         </div>
@@ -77,8 +81,8 @@ const Contact = () => {
                 Contact Information
               </h2>
               <p className="text-muted-foreground leading-relaxed">
-                Reach out to us through any of these channels. We typically
-                respond within 24-48 hours.
+                Reach out to us through any of these channels. We typically respond within 24-48
+                hours.
               </p>
             </div>
 
@@ -131,8 +135,6 @@ const Contact = () => {
                   </a>
                 </div>
               </div>
-
-
             </div>
 
             {/* Map */}
@@ -147,15 +149,15 @@ const Contact = () => {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               /> */}
-              <iframe 
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3672.2710669194917!2d72.56561257476996!3d23.01381741665611!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e85005c25ac85%3A0x89dfa58cfe2ec55f!2sUmeed%20child%20foundation!5e0!3m2!1sen!2sin!4v1795514092651!5m2!1sen!2sin" 
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3672.2710669194917!2d72.56561257476996!3d23.01381741665611!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e85005c25ac85%3A0x89dfa58cfe2ec55f!2sUmeed%20child%20foundation!5e0!3m2!1sen!2sin!4v1795514092651!5m2!1sen!2sin"
                 width="100%"
                 height="100%"
                 title="Umeed Foundation Location"
-                style={{border: 0}}
+                style={{ border: 0 }}
                 className="absolute inset-0 border-0"
                 allowFullScreen
-                loading="lazy" 
+                loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>
@@ -178,9 +180,7 @@ const Contact = () => {
                   <Input
                     id="name"
                     value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Enter your full name"
                     required
                   />
@@ -191,9 +191,7 @@ const Contact = () => {
                     id="email"
                     type="email"
                     value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="Enter your email address"
                     required
                   />
@@ -203,22 +201,15 @@ const Contact = () => {
                   <Textarea
                     id="message"
                     value={formData.message}
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="How can we help you?"
                     rows={5}
                     required
                   />
                 </div>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  size="lg"
-                  disabled={isSubmitting}
-                >
+                <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
                   {isSubmitting ? (
-                    "Sending..."
+                    'Sending...'
                   ) : (
                     <>
                       Send Message

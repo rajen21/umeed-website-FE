@@ -7,8 +7,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "../ui/alert-dialog";
-import { Loader2 } from "lucide-react";
+} from '../ui/alert-dialog';
+import { Loader2 } from 'lucide-react';
 
 interface DeleteAssignmentDialogProps {
   open: boolean;
@@ -34,11 +34,10 @@ export function DeleteAssignmentDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Remove Assignment</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to unassign{" "}
-            <span className="font-medium text-foreground">{volunteerName}</span>{" "}
-            from{" "}
-            <span className="font-medium text-foreground">{studentName}</span>?
-            This action cannot be undone.
+            Are you sure you want to unassign{' '}
+            <span className="font-medium text-foreground">{volunteerName}</span> from{' '}
+            <span className="font-medium text-foreground">{studentName}</span>? This action cannot
+            be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -57,7 +56,7 @@ export function DeleteAssignmentDialog({
                 Removing...
               </>
             ) : (
-              "Remove"
+              'Remove'
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

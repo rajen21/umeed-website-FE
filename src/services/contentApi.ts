@@ -13,24 +13,13 @@ export interface ContentItem {
 
 export const contentApi = {
   getAll: () =>
-    apiClient
-      .get<Record<string, Record<string, string>>>('/content')
-      .then((r) => r.data),
+    apiClient.get<Record<string, Record<string, string>>>('/content').then((r) => r.data),
 
   getSection: (section: string) =>
-    apiClient
-      .get<Record<string, string>>(`/content/${section}`)
-      .then((r) => r.data),
+    apiClient.get<Record<string, string>>(`/content/${section}`).then((r) => r.data),
 
-  set: (
-    section: string,
-    key: string,
-    value: string | null,
-    type: ContentType = 'text',
-  ) =>
-    apiClient
-      .post('/content', { section, key, value, type })
-      .then((r) => r.data),
+  set: (section: string, key: string, value: string | null, type: ContentType = 'text') =>
+    apiClient.post('/content', { section, key, value, type }).then((r) => r.data),
 
   setBulk: (
     items: Array<{

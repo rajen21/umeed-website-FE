@@ -1,34 +1,39 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { studentsApi } from "../../services/studentsApi";
-import { motion } from "framer-motion";
-import { Plus } from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { useToast } from "../../hooks/use-toast";
-import { useAuth } from "../../contexts/AuthContext";
-import { format } from "date-fns";
-import { StudentProfileSheet } from "../../components/students/StudentProfileSheet";
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { studentsApi } from '../../services/studentsApi';
+import { motion } from 'framer-motion';
+import { Plus } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { useToast } from '../../hooks/use-toast';
+import { useAuth } from '../../contexts/AuthContext';
+import { format } from 'date-fns';
+import { StudentProfileSheet } from '../../components/students/StudentProfileSheet';
 // New components
 import {
   StudentForm,
   type StudentFormData,
   emptyStudent,
-} from "../../components/students/StudentForm";
-import { StudentToolbar } from "../../components/students/StudentToolbar";
-import { StudentsDataTable } from "../../components/students/StudentsDataTable";
+} from '../../components/students/StudentForm';
+import { StudentToolbar } from '../../components/students/StudentToolbar';
+import { StudentsDataTable } from '../../components/students/StudentsDataTable';
 import {
   buildStudentCreatePayload,
   buildStudentUpdatePayload,
   normalizeStudentDocuments,
   coerceString,
-} from "../../lib/studentConfig";
-import { sortByName } from "../../lib/utils";
-import type { Student } from "../../types/student";
+} from '../../lib/studentConfig';
+import { sortByName } from '../../lib/utils';
+import type { Student } from '../../types/student';
 
 // This should optimally be in a types file or inferred from Supabase
 // We are extending the type to include image_url and roll_number
 
-type StudentExtended = Student & {id: string, image_url: string, location_code: string, enrollment_date: string}
+type StudentExtended = Student & {
+  id: string;
+  image_url: string;
+  location_code: string;
+  enrollment_date: string;
+};
 
 export default function StudentsPage() {
   const { toast } = useToast();
@@ -36,10 +41,10 @@ export default function StudentsPage() {
   const queryClient = useQueryClient();
 
   // State for Filters
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [classFilter, setClassFilter] = useState<string>("all");
-  const [genderFilter, setGenderFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [classFilter, setClassFilter] = useState<string>('all');
+  const [genderFilter, setGenderFilter] = useState<string>('all');
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
 
   // State for Modals
@@ -48,20 +53,20 @@ export default function StudentsPage() {
   const [selectedStudent, setSelectedStudent] = useState<StudentExtended | null>(null);
 
   const { data: students, isLoading } = useQuery({
-    queryKey: ["students"],
+    queryKey: ['students'],
     queryFn: () => studentsApi.getAll() as Promise<StudentExtended[]>,
   });
 
   const { data: studentLocations = [], isLoading: locationsLoading } = useQuery({
-    queryKey: ["student-locations"],
+    queryKey: ['student-locations'],
     queryFn: () => studentsApi.getLocations(),
   });
 
   const createMutation = useMutation({
     mutationFn: async (student: StudentFormData) => {
-      if (!student.full_name?.trim()) throw new Error("Full name is required");
-      if (!student.gender) throw new Error("Gender is required");
-      if (!student.location_code) throw new Error("Location is required");
+      if (!student.full_name?.trim()) throw new Error('Full name is required');
+      if (!student.gender) throw new Error('Gender is required');
+      if (!student.location_code) throw new Error('Location is required');
 
       const payload = buildStudentCreatePayload({
         full_name: student.full_name,
@@ -83,24 +88,24 @@ export default function StudentsPage() {
       await studentsApi.create(payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["students"] });
-      toast({ title: "Student added successfully" });
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      toast({ title: 'Student added successfully' });
       setIsModalOpen(false);
     },
     onError: (error) => {
       toast({
-        title: "Error adding student",
+        title: 'Error adding student',
         description: error.message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: async (student: StudentFormData) => {
-      if (!selectedStudent?.id) throw new Error("No student selected");
-      if (!student.full_name?.trim()) throw new Error("Full name is required");
-      if (!student.gender) throw new Error("Gender is required");
+      if (!selectedStudent?.id) throw new Error('No student selected');
+      if (!student.full_name?.trim()) throw new Error('Full name is required');
+      if (!student.gender) throw new Error('Gender is required');
 
       const payload = buildStudentUpdatePayload(
         {
@@ -126,16 +131,16 @@ export default function StudentsPage() {
       await studentsApi.update(selectedStudent.id, payload);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["students"] });
-      toast({ title: "Student updated successfully" });
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      toast({ title: 'Student updated successfully' });
       setIsModalOpen(false);
       setSelectedStudent(null);
     },
     onError: (error) => {
       toast({
-        title: "Error updating student",
+        title: 'Error updating student',
         description: error.message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     },
   });
@@ -146,13 +151,10 @@ export default function StudentsPage() {
         student.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         student.area_locality?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         student.school_name?.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesStatus =
-        statusFilter === "all" || student.status === statusFilter;
-      const matchesClass =
-        classFilter === "all" || student.class_grade === classFilter;
+      const matchesStatus = statusFilter === 'all' || student.status === statusFilter;
+      const matchesClass = classFilter === 'all' || student.class_grade === classFilter;
       const matchesGender =
-        genderFilter === "all" ||
-        student.gender?.toLowerCase() === genderFilter.toLowerCase();
+        genderFilter === 'all' || student.gender?.toLowerCase() === genderFilter.toLowerCase();
 
       return matchesSearch && matchesStatus && matchesClass && matchesGender;
     }),
@@ -177,7 +179,7 @@ export default function StudentsPage() {
   };
 
   const handleView = (student: Student) => {
-    const s = student as StudentExtended
+    const s = student as StudentExtended;
     setSelectedStudent(s);
     setIsProfileOpen(true);
   };
@@ -185,36 +187,26 @@ export default function StudentsPage() {
   const handleAddStart = () => {
     setSelectedStudent(null);
     setIsModalOpen(true);
-  }
+  };
 
   const exportToCSV = () => {
     if (!filteredStudents?.length) return;
-    const headers = [
-      "Name",
-      "Gender",
-      "Class",
-      "School",
-      "Area",
-      "Status",
-      "Enrollment Date",
-    ];
+    const headers = ['Name', 'Gender', 'Class', 'School', 'Area', 'Status', 'Enrollment Date'];
     const rows = filteredStudents.map((s) => [
       s.full_name,
-      s.gender || "",
-      s.class_grade || "",
-      s.school_name || "",
-      s.area_locality || "",
+      s.gender || '',
+      s.class_grade || '',
+      s.school_name || '',
+      s.area_locality || '',
       s.status,
       // s.enrollment_date || "", // Removed from interface if not present in new type, usually created_at
     ]);
-    const csvContent = [headers, ...rows]
-      .map((row) => row.join(","))
-      .join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv" });
+    const csvContent = [headers, ...rows].map((row) => row.join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
-    a.download = `students_${format(new Date(), "yyyy-MM-dd")}.csv`;
+    a.download = `students_${format(new Date(), 'yyyy-MM-dd')}.csv`;
     a.click();
   };
 
@@ -222,9 +214,7 @@ export default function StudentsPage() {
     <div className="space-y-6 container max-w-7xl mx-auto p-4 md:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground tracking-tight">
-            Students Directory
-          </h1>
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">Students Directory</h1>
           <p className="text-muted-foreground mt-1">
             Manage student records, track progress, and view profiles.
           </p>
@@ -241,32 +231,35 @@ export default function StudentsPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           {
-            label: "Total Students",
+            label: 'Total Students',
             value: students?.length || 0,
             // Using a generic user icon if Lucide's Users is not imported, but assume we add imports
-            icon: "Users",
-            color: "text-blue-600 bg-blue-100 dark:bg-blue-900/20"
+            icon: 'Users',
+            color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/20',
           },
           {
-            label: "Active",
-            value: students?.filter(s => s.status === 'active').length || 0,
-            icon: "CheckCircle2",
-            color: "text-green-600 bg-green-100 dark:bg-green-900/20"
+            label: 'Active',
+            value: students?.filter((s) => s.status === 'active').length || 0,
+            icon: 'CheckCircle2',
+            color: 'text-green-600 bg-green-100 dark:bg-green-900/20',
           },
           {
-            label: "Boys",
-            value: students?.filter(s => s.gender?.toLowerCase() === 'male').length || 0,
-            icon: "User",
-            color: "text-indigo-600 bg-indigo-100 dark:bg-indigo-900/20"
+            label: 'Boys',
+            value: students?.filter((s) => s.gender?.toLowerCase() === 'male').length || 0,
+            icon: 'User',
+            color: 'text-indigo-600 bg-indigo-100 dark:bg-indigo-900/20',
           },
           {
-            label: "Girls",
-            value: students?.filter(s => s.gender?.toLowerCase() === 'female').length || 0,
-            icon: "User",
-            color: "text-pink-600 bg-pink-100 dark:bg-pink-900/20"
+            label: 'Girls',
+            value: students?.filter((s) => s.gender?.toLowerCase() === 'female').length || 0,
+            icon: 'User',
+            color: 'text-pink-600 bg-pink-100 dark:bg-pink-900/20',
           },
         ].map((stat, i) => (
-          <div key={i} className="rounded-xl border bg-card text-card-foreground shadow-sm p-6 flex items-center justify-between">
+          <div
+            key={i}
+            className="rounded-xl border bg-card text-card-foreground shadow-sm p-6 flex items-center justify-between"
+          >
             <div>
               <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
               <h3 className="text-2xl font-bold mt-1">{stat.value}</h3>
@@ -305,7 +298,7 @@ export default function StudentsPage() {
           isLoading={isLoading}
           isAdmin={isAdmin}
           onView={handleView}
-          density={user?.preferences?.tableDensity as "compact" | "comfortable" | undefined}
+          density={user?.preferences?.tableDensity as 'compact' | 'comfortable' | undefined}
         />
       </motion.div>
 
@@ -314,35 +307,31 @@ export default function StudentsPage() {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleFormSubmit}
         // Force re-mount on student change to reset form
-        key={selectedStudent?.id || "new"}
+        key={selectedStudent?.id || 'new'}
         isSuperAdmin={isSuperAdmin}
         locations={studentLocations}
         locationsLoading={locationsLoading}
         initialData={
           selectedStudent
             ? {
-              ...emptyStudent,
-              ...selectedStudent,
-              full_name: coerceString(selectedStudent.full_name),
-              gender: coerceString(selectedStudent.gender),
-              date_of_birth: coerceString(selectedStudent.date_of_birth),
-              school_name: coerceString(selectedStudent.school_name),
-              class_grade: coerceString(selectedStudent.class_grade),
-              parent_guardian_name: coerceString(
-                selectedStudent.parent_guardian_name,
-              ),
-              parent_contact_number: coerceString(
-                selectedStudent.parent_contact_number,
-              ),
-              address: coerceString(selectedStudent.address),
-              area_locality: coerceString(selectedStudent.area_locality),
-              notes: coerceString(selectedStudent.notes),
-              status: selectedStudent.status || "active",
-              image_url: coerceString(selectedStudent.image_url),
-              location_code: coerceString(selectedStudent.location_code),
-              roll_number: coerceString(selectedStudent.roll_number),
-              documents: normalizeStudentDocuments(selectedStudent.documents),
-            }
+                ...emptyStudent,
+                ...selectedStudent,
+                full_name: coerceString(selectedStudent.full_name),
+                gender: coerceString(selectedStudent.gender),
+                date_of_birth: coerceString(selectedStudent.date_of_birth),
+                school_name: coerceString(selectedStudent.school_name),
+                class_grade: coerceString(selectedStudent.class_grade),
+                parent_guardian_name: coerceString(selectedStudent.parent_guardian_name),
+                parent_contact_number: coerceString(selectedStudent.parent_contact_number),
+                address: coerceString(selectedStudent.address),
+                area_locality: coerceString(selectedStudent.area_locality),
+                notes: coerceString(selectedStudent.notes),
+                status: selectedStudent.status || 'active',
+                image_url: coerceString(selectedStudent.image_url),
+                location_code: coerceString(selectedStudent.location_code),
+                roll_number: coerceString(selectedStudent.roll_number),
+                documents: normalizeStudentDocuments(selectedStudent.documents),
+              }
             : undefined
         }
         isLoading={createMutation.isPending || updateMutation.isPending}

@@ -16,8 +16,7 @@ export function normalizeStudentDocuments(value: unknown): StudentDocument[] {
   if (!value) return [];
   if (Array.isArray(value)) {
     return value.filter(
-      (item): item is StudentDocument =>
-        !!item && typeof item === 'object' && 'url' in item,
+      (item): item is StudentDocument => !!item && typeof item === 'object' && 'url' in item,
     );
   }
   if (typeof value === 'string') {
@@ -36,9 +35,7 @@ export function normalizeStudentDocuments(value: unknown): StudentDocument[] {
 }
 
 /** Backend expects documents as a JSON string or object, not an array field type. */
-export function documentsForApi(
-  docs: StudentDocument[] | undefined,
-): string | undefined {
+export function documentsForApi(docs: StudentDocument[] | undefined): string | undefined {
   if (!docs || docs.length === 0) return undefined;
   return JSON.stringify(docs);
 }
@@ -58,9 +55,7 @@ export function generateStudentId(existingMax: number): string {
 /**
  * Parsing logic for new Student ID
  */
-export function getStudentIdSequentialNumber(
-  id: string | null | undefined,
-): number {
+export function getStudentIdSequentialNumber(id: string | null | undefined): number {
   if (!id) return 0;
   const match = id.match(/^UMS(\d+)$/);
   if (!match) return 0;
@@ -76,17 +71,14 @@ export function getLocationLabel(
 }
 
 /** Build create payload: required fields plus only non-empty optional values. */
-export function buildStudentCreatePayload(
-  input: StudentCreateInput,
-): StudentCreateApiBody {
+export function buildStudentCreatePayload(input: StudentCreateInput): StudentCreateApiBody {
   const payload: StudentCreateApiBody = {
     full_name: input.full_name.trim(),
     gender: input.gender,
     location_code: input.location_code,
   };
 
-  if (input.date_of_birth?.trim())
-    payload.date_of_birth = input.date_of_birth.trim();
+  if (input.date_of_birth?.trim()) payload.date_of_birth = input.date_of_birth.trim();
   if (input.school_name?.trim()) payload.school_name = input.school_name.trim();
   if (input.class_grade?.trim()) payload.class_grade = input.class_grade.trim();
   if (input.parent_guardian_name?.trim()) {
@@ -96,8 +88,7 @@ export function buildStudentCreatePayload(
     payload.parent_contact_number = input.parent_contact_number.trim();
   }
   if (input.address?.trim()) payload.address = input.address.trim();
-  if (input.area_locality?.trim())
-    payload.area_locality = input.area_locality.trim();
+  if (input.area_locality?.trim()) payload.area_locality = input.area_locality.trim();
   if (input.notes?.trim()) payload.notes = input.notes.trim();
   if (input.image_url?.trim()) payload.image_url = input.image_url.trim();
 

@@ -1,19 +1,57 @@
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-import { Target, Eye, Heart, Users, Award, Calendar, Star, Lightbulb, BookOpen, Globe, Sparkles, Shield } from "lucide-react";
-import { Section, SectionHeader } from "../components/ui/section";
-import { useSiteContent } from "../contexts/SiteContentContext";
-import type { TeamMember, ValueCard } from "../lib/contentService";
+import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import {
+  Target,
+  Eye,
+  Heart,
+  Users,
+  Award,
+  Calendar,
+  Star,
+  Lightbulb,
+  BookOpen,
+  Globe,
+  Sparkles,
+  Shield,
+} from 'lucide-react';
+import { Section, SectionHeader } from '../components/ui/section';
+import { useSiteContent } from '../contexts/SiteContentContext';
+import type { TeamMember, ValueCard } from '../lib/contentService';
 
 // Icon mapping
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Heart, Users, Award, Star, Target, Lightbulb, BookOpen, Globe, Sparkles, Shield, Eye
+  Heart,
+  Users,
+  Award,
+  Star,
+  Target,
+  Lightbulb,
+  BookOpen,
+  Globe,
+  Sparkles,
+  Shield,
+  Eye,
 };
 
 const defaultValues: ValueCard[] = [
-  { id: 'value-1', icon: 'Heart', title: 'Compassion', description: 'We approach every child with love, understanding, and patience.' },
-  { id: 'value-2', icon: 'Users', title: 'Community', description: 'Together, volunteers and families create a supportive learning environment.' },
-  { id: 'value-3', icon: 'Award', title: 'Excellence', description: 'We strive for quality education that empowers children to reach their potential.' },
+  {
+    id: 'value-1',
+    icon: 'Heart',
+    title: 'Compassion',
+    description: 'We approach every child with love, understanding, and patience.',
+  },
+  {
+    id: 'value-2',
+    icon: 'Users',
+    title: 'Community',
+    description: 'Together, volunteers and families create a supportive learning environment.',
+  },
+  {
+    id: 'value-3',
+    icon: 'Award',
+    title: 'Excellence',
+    description: 'We strive for quality education that empowers children to reach their potential.',
+  },
 ];
 
 const defaultTeam: TeamMember[] = [
@@ -29,19 +67,29 @@ const About = () => {
   const [values, setValuesState] = useState<ValueCard[]>(defaultValues);
 
   useEffect(() => {
-    getTeamMembers().then(setTeam).catch(() => setTeam(defaultTeam));
-    getValues().then(setValuesState).catch(() => setValuesState(defaultValues));
+    getTeamMembers()
+      .then(setTeam)
+      .catch(() => setTeam(defaultTeam));
+    getValues()
+      .then(setValuesState)
+      .catch(() => setValuesState(defaultValues));
   }, [getTeamMembers, getValues]);
 
   // Dynamic text content
-  const vision = getContent('about', 'vision',
-    'A world where every child, regardless of their socioeconomic background, has equal access to quality education and the opportunity to fulfill their dreams.'
+  const vision = getContent(
+    'about',
+    'vision',
+    'A world where every child, regardless of their socioeconomic background, has equal access to quality education and the opportunity to fulfill their dreams.',
   );
-  const mission = getContent('about', 'mission',
-    'To provide free, quality education to underprivileged children every Sunday through dedicated volunteers, fostering academic excellence, personal growth, and community development.'
+  const mission = getContent(
+    'about',
+    'mission',
+    'To provide free, quality education to underprivileged children every Sunday through dedicated volunteers, fostering academic excellence, personal growth, and community development.',
   );
-  const story = getContent('about', 'story',
-    'In 2020, a group of five friends noticed children in their neighborhood who couldn\'t afford quality education. What started as informal weekend tutoring sessions in a small community hall quickly grew into something more.'
+  const story = getContent(
+    'about',
+    'story',
+    "In 2020, a group of five friends noticed children in their neighborhood who couldn't afford quality education. What started as informal weekend tutoring sessions in a small community hall quickly grew into something more.",
   );
 
   return (
@@ -62,8 +110,8 @@ const About = () => {
               Our Story of Hope
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              UMEED Children Foundation was born from a simple belief: every child
-              deserves access to quality education, regardless of their background.
+              UMEED Children Foundation was born from a simple belief: every child deserves access
+              to quality education, regardless of their background.
             </p>
           </motion.div>
         </div>
@@ -82,9 +130,7 @@ const About = () => {
               <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
                 <div className="text-center p-8">
                   <Calendar className="w-16 h-16 text-primary mx-auto mb-4" />
-                  <p className="font-display text-2xl font-semibold text-foreground">
-                    Est. 2020
-                  </p>
+                  <p className="font-display text-2xl font-semibold text-foreground">Est. 2020</p>
                   <p className="text-muted-foreground">Started with 5 volunteers</p>
                 </div>
               </div>
@@ -105,13 +151,13 @@ const About = () => {
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>{story}</p>
               <p>
-                Word spread, more volunteers joined, and more children came seeking
-                knowledge. Today, UMEED has grown into a family of over 50 volunteers,
-                teaching 200+ children every Sunday.
+                Word spread, more volunteers joined, and more children came seeking knowledge.
+                Today, UMEED has grown into a family of over 50 volunteers, teaching 200+ children
+                every Sunday.
               </p>
               <p>
-                The name "UMEED" means "hope" in Hindi—and that's exactly what we aim
-                to give every child who walks through our doors.
+                The name "UMEED" means "hope" in Hindi—and that's exactly what we aim to give every
+                child who walks through our doors.
               </p>
             </div>
           </motion.div>
@@ -130,12 +176,8 @@ const About = () => {
             <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-xl mb-4">
               <Eye className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="font-display text-2xl font-semibold text-foreground mb-4">
-              Our Vision
-            </h3>
-            <p className="text-muted-foreground leading-relaxed">
-              {vision}
-            </p>
+            <h3 className="font-display text-2xl font-semibold text-foreground mb-4">Our Vision</h3>
+            <p className="text-muted-foreground leading-relaxed">{vision}</p>
           </motion.div>
 
           <motion.div
@@ -151,9 +193,7 @@ const About = () => {
             <h3 className="font-display text-2xl font-semibold text-foreground mb-4">
               Our Mission
             </h3>
-            <p className="text-muted-foreground leading-relaxed">
-              {mission}
-            </p>
+            <p className="text-muted-foreground leading-relaxed">{mission}</p>
           </motion.div>
         </div>
       </Section>

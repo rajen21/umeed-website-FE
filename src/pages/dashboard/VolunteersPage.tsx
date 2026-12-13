@@ -1,22 +1,13 @@
-import { getLoginLink, sendVolunteerEmail } from "../../services/emailService";
-import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { authService } from "../../lib/api";
-import { volunteersApi } from "../../services/volunteersApi";
-import { attendanceApi } from "../../services/attendanceApi";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Plus,
-  Search,
-  Eye,
-  Trash2,
-  Shield,
-  UserCheck,
-  Phone,
-  Clock
-} from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
+import { getLoginLink, sendVolunteerEmail } from '../../services/emailService';
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { authService } from '../../lib/api';
+import { volunteersApi } from '../../services/volunteersApi';
+import { attendanceApi } from '../../services/attendanceApi';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus, Search, Eye, Trash2, Shield, UserCheck, Phone, Clock } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 import {
   Table,
   TableBody,
@@ -24,18 +15,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../../components/ui/table";
+} from '../../components/ui/table';
 
-import { VolunteerProfileSheet } from "../../components/volunteers/VolunteerProfileSheet";
-import { sortByName } from "../../lib/utils";
-import { VolunteerForm, type VolunteerFormData } from "../../components/volunteers/VolunteerForm";
+import { VolunteerProfileSheet } from '../../components/volunteers/VolunteerProfileSheet';
+import { sortByName } from '../../lib/utils';
+import { VolunteerForm, type VolunteerFormData } from '../../components/volunteers/VolunteerForm';
 
-import { Badge } from "../../components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "../../components/ui/avatar";
-import { Card, CardContent } from "../../components/ui/card";
-import { useToast } from "../../hooks/use-toast";
-import { useAuth } from "../../contexts/AuthContext";
-import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import { Badge } from '../../components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar';
+import { Card, CardContent } from '../../components/ui/card';
+import { useToast } from '../../hooks/use-toast';
+import { useAuth } from '../../contexts/AuthContext';
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import {
   Pagination,
   PaginationContent,
@@ -44,25 +35,25 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "../../components/ui/pagination";
-import { generateVolunteerId, getVolunteerSequentialNumber } from "../../lib/volunteerConfig";
-import type { CustomError } from "../../types/common";
-import type { Volunteer } from "../../types/volunteer";
+} from '../../components/ui/pagination';
+import { generateVolunteerId, getVolunteerSequentialNumber } from '../../lib/volunteerConfig';
+import type { CustomError } from '../../types/common';
+import type { Volunteer } from '../../types/volunteer';
 
 const PAGE_SIZE = 10;
 
 // Builds a windowed page-number list with ellipses, e.g. [1, "...", 4, 5, 6, "...", 12]
-function getPageNumbers(current: number, total: number): (number | "ellipsis")[] {
+function getPageNumbers(current: number, total: number): (number | 'ellipsis')[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
 
-  const pages: (number | "ellipsis")[] = [1];
-  if (current > 3) pages.push("ellipsis");
+  const pages: (number | 'ellipsis')[] = [1];
+  if (current > 3) pages.push('ellipsis');
 
   const start = Math.max(2, current - 1);
   const end = Math.min(total - 1, current + 1);
   for (let p = start; p <= end; p++) pages.push(p);
 
-  if (current < total - 2) pages.push("ellipsis");
+  if (current < total - 2) pages.push('ellipsis');
   pages.push(total);
 
   return pages;
@@ -72,8 +63,8 @@ export default function VolunteersPage() {
   const { toast } = useToast();
   const { isAdmin, user } = useAuth();
   const queryClient = useQueryClient();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("all");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -85,8 +76,13 @@ export default function VolunteersPage() {
   }, [searchQuery, activeTab]);
 
   // --- QUERIES ---
-  const { data: volunteers, isLoading, isError, error } = useQuery({
-    queryKey: ["volunteers"],
+  const {
+    data: volunteers,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ['volunteers'],
     queryFn: async () => {
       // 1. Fetch Volunteers
       const volunteersData = await volunteersApi.getAll();
@@ -94,11 +90,11 @@ export default function VolunteersPage() {
       // 2. Fetch Attendance
       let attendanceData: { volunteer_id: string }[] = [];
       try {
-        attendanceData = await attendanceApi.getVolunteerAttendance({ status: "present" }) as any;
+        attendanceData = (await attendanceApi.getVolunteerAttendance({ status: 'present' })) as any;
       } catch {
         return volunteersData.map((v: Volunteer) => ({
           ...v,
-          name: v.name || v.full_name || "Unknown Volunteer",
+          name: v.name || v.full_name || 'Unknown Volunteer',
           attendance_count: 0,
         })) as Volunteer[];
       }
@@ -112,9 +108,9 @@ export default function VolunteersPage() {
       // 4. Merge
       return volunteersData.map((v: Volunteer) => ({
         ...v,
-        name: v.name || v.full_name || "Unknown Volunteer",
+        name: v.name || v.full_name || 'Unknown Volunteer',
         profile_picture: v.profile_picture,
-        attendance_count: attendanceCounts[v.id] || 0
+        attendance_count: attendanceCounts[v.id] || 0,
       }));
     },
   });
@@ -122,21 +118,22 @@ export default function VolunteersPage() {
   // --- MUTATIONS ---
   const createMutation = useMutation({
     mutationFn: async (volunteer: Partial<Volunteer>) => {
-      if (!volunteer.name || !volunteer.email) throw new Error("Name and email are required");
+      if (!volunteer.name || !volunteer.email) throw new Error('Name and email are required');
       await volunteersApi.create({
         ...volunteer,
         name: volunteer.name,
         email: volunteer.email,
-        status: volunteer.status || "pending",
+        status: volunteer.status || 'pending',
         joined_at: new Date().toISOString(),
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["volunteers"] });
-      toast({ title: "Volunteer added successfully" });
+      queryClient.invalidateQueries({ queryKey: ['volunteers'] });
+      toast({ title: 'Volunteer added successfully' });
       setIsModalOpen(false);
     },
-    onError: (error) => toast({ title: "Error", description: error.message, variant: "destructive" }),
+    onError: (error) =>
+      toast({ title: 'Error', description: error.message, variant: 'destructive' }),
   });
 
   const updateMutation = useMutation({
@@ -145,27 +142,28 @@ export default function VolunteersPage() {
       await volunteersApi.update(id, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["volunteers"] });
-      toast({ title: "Volunteer updated" });
+      queryClient.invalidateQueries({ queryKey: ['volunteers'] });
+      toast({ title: 'Volunteer updated' });
       setIsModalOpen(false);
     },
-    onError: (error) => toast({ title: "Error", description: error.message, variant: "destructive" }),
+    onError: (error) =>
+      toast({ title: 'Error', description: error.message, variant: 'destructive' }),
   });
 
   // --- HELPERS ---
   const filteredVolunteers = sortByName(
     (volunteers ?? []).filter((v: Volunteer) => {
-      const name = v.name || "";
-      const email = v.email || "";
+      const name = v.name || '';
+      const email = v.email || '';
       const matchesSearch =
         name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         email.toLowerCase().includes(searchQuery.toLowerCase());
 
       let matchesStatus = true;
-      if (activeTab === "probation") matchesStatus = v.status === "pending";
-      if (activeTab === "active") matchesStatus = v.status === "approved";
-      if (activeTab === "inactive") {
-        matchesStatus = v.status === "inactive" || v.status === "rejected";
+      if (activeTab === 'probation') matchesStatus = v.status === 'pending';
+      if (activeTab === 'active') matchesStatus = v.status === 'approved';
+      if (activeTab === 'inactive') {
+        matchesStatus = v.status === 'inactive' || v.status === 'rejected';
       }
 
       return matchesSearch && matchesStatus;
@@ -177,7 +175,7 @@ export default function VolunteersPage() {
   const safePage = Math.min(currentPage, totalPages);
   const paginatedVolunteers = filteredVolunteers?.slice(
     (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
+    safePage * PAGE_SIZE,
   );
 
   // Stats for the top cards
@@ -185,20 +183,50 @@ export default function VolunteersPage() {
     total: volunteers?.length || 0,
     active: volunteers?.filter((v: Volunteer) => v.status === 'approved').length || 0,
     pending: volunteers?.filter((v: Volunteer) => v.status === 'pending').length || 0,
-    inactive: volunteers?.filter((v: Volunteer) => v.status === 'inactive' || v.status === 'rejected').length || 0,
+    inactive:
+      volunteers?.filter((v: Volunteer) => v.status === 'inactive' || v.status === 'rejected')
+        .length || 0,
   };
 
   const statusConfig = {
-    approved: { label: "Active", className: "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800" },
-    pending: { label: "Probation", className: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800" },
-    rejected: { label: "Rejected", className: "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800" },
-    inactive: { label: "Inactive", className: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700" },
+    approved: {
+      label: 'Active',
+      className:
+        'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800',
+    },
+    pending: {
+      label: 'Probation',
+      className:
+        'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
+    },
+    rejected: {
+      label: 'Rejected',
+      className:
+        'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800',
+    },
+    inactive: {
+      label: 'Inactive',
+      className:
+        'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    },
   };
 
-  const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  const getInitials = (name: string) =>
+    name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .substring(0, 2)
+      .toUpperCase();
 
-  const handleEdit = (v: Volunteer) => { setSelectedVolunteer(v); setIsModalOpen(true); };
-  const handleView = (v: Volunteer) => { setSelectedVolunteer(v); setIsDrawerOpen(true); };
+  const handleEdit = (v: Volunteer) => {
+    setSelectedVolunteer(v);
+    setIsModalOpen(true);
+  };
+  const handleView = (v: Volunteer) => {
+    setSelectedVolunteer(v);
+    setIsDrawerOpen(true);
+  };
 
   const handleFormSubmit = async (data: VolunteerFormData) => {
     const { id, attendance_count, ...rest } = data;
@@ -208,7 +236,7 @@ export default function VolunteersPage() {
 
     // delete payload.attendance_count;
     console.log(attendance_count);
-    
+
     // Ensure numeric fields
     if (typeof payload.age === 'string' && payload.age.trim() === '') delete payload.age;
     else if (payload.age) payload.age = Number(payload.age);
@@ -219,18 +247,17 @@ export default function VolunteersPage() {
       // 1. Create local auth user
       let createdUserId = null;
       try {
-        const authData = await authService.register(payload.email, "umeed@123", payload.name);
+        const authData = await authService.register(payload.email, 'umeed@123', payload.name);
 
-        console.log("Auth User Created Successfully:", authData?.user?.id);
+        console.log('Auth User Created Successfully:', authData?.user?.id);
         createdUserId = authData?.user?.id;
-
       } catch (error) {
         const err = error as CustomError;
-        console.error("Failed to create auth user:", err);
+        console.error('Failed to create auth user:', err);
         toast({
-          title: "Authentication Account Failed",
-          description: "Could not create login account: " + (err.message || "Unknown error"),
-          variant: "destructive"
+          title: 'Authentication Account Failed',
+          description: 'Could not create login account: ' + (err.message || 'Unknown error'),
+          variant: 'destructive',
         });
         // CRITICAL: Stop execution. Do not create profile if auth fails.
         return;
@@ -256,10 +283,15 @@ export default function VolunteersPage() {
       try {
         const loginLink = getLoginLink();
         // await sendApprovalEmail(payload.email, payload.name, loginLink);
-        await sendVolunteerEmail({loginLink, tempPassword: "umeed@123", toEmail:payload.email, toName:payload.name})
-        toast({ title: "Volunteer account created & email sent" });
+        await sendVolunteerEmail({
+          loginLink,
+          tempPassword: 'umeed@123',
+          toEmail: payload.email,
+          toName: payload.name,
+        });
+        toast({ title: 'Volunteer account created & email sent' });
       } catch (emailError) {
-        console.error("Failed to send email", emailError);
+        console.error('Failed to send email', emailError);
       }
     }
     setIsModalOpen(false);
@@ -270,16 +302,24 @@ export default function VolunteersPage() {
       {isError && (
         <div className="bg-destructive/15 text-destructive p-4 rounded-md border border-destructive/20 flex items-center gap-2">
           <span className="font-bold">Error loading volunteers:</span>
-          {error?.message || "Unknown error occurred"}
+          {error?.message || 'Unknown error occurred'}
         </div>
       )}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Volunteers</h1>
-          <p className="text-muted-foreground mt-1">Manage your team members and track their progress.</p>
+          <p className="text-muted-foreground mt-1">
+            Manage your team members and track their progress.
+          </p>
         </div>
         {isAdmin && (
-          <Button onClick={() => { setSelectedVolunteer(null); setIsModalOpen(true); }} className="shadow-lg hover:shadow-xl transition-all">
+          <Button
+            onClick={() => {
+              setSelectedVolunteer(null);
+              setIsModalOpen(true);
+            }}
+            className="shadow-lg hover:shadow-xl transition-all"
+          >
             <Plus className="w-4 h-4 mr-2" /> Add Volunteer
           </Button>
         )}
@@ -289,10 +329,30 @@ export default function VolunteersPage() {
       {/* Stats Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total Volunteers", value: stats.total, icon: UserCheck, color: "text-blue-600 bg-blue-100 dark:bg-blue-900/20" },
-          { label: "Active Members", value: stats.active, icon: Shield, color: "text-green-600 bg-green-100 dark:bg-green-900/20" },
-          { label: "In Probation", value: stats.pending, icon: Clock, color: "text-amber-600 bg-amber-100 dark:bg-amber-900/20" },
-          { label: "Inactive", value: stats.inactive, icon: Trash2, color: "text-slate-500 bg-slate-100 dark:bg-slate-800/50" },
+          {
+            label: 'Total Volunteers',
+            value: stats.total,
+            icon: UserCheck,
+            color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/20',
+          },
+          {
+            label: 'Active Members',
+            value: stats.active,
+            icon: Shield,
+            color: 'text-green-600 bg-green-100 dark:bg-green-900/20',
+          },
+          {
+            label: 'In Probation',
+            value: stats.pending,
+            icon: Clock,
+            color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/20',
+          },
+          {
+            label: 'Inactive',
+            value: stats.inactive,
+            icon: Trash2,
+            color: 'text-slate-500 bg-slate-100 dark:bg-slate-800/50',
+          },
         ].map((stat, i) => (
           <Card key={i} className="border-none shadow-sm bg-card/50 backdrop-blur-sm">
             <CardContent className="p-6 flex items-center justify-between">
@@ -310,13 +370,26 @@ export default function VolunteersPage() {
 
       <Card className="border-none shadow-md overflow-hidden bg-card">
         <div className="p-4 border-b space-y-4">
-          <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <Tabs
+            defaultValue="all"
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full"
+          >
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <TabsList className="bg-muted/50 p-1">
-                <TabsTrigger value="all" className="rounded-md">All Team</TabsTrigger>
-                <TabsTrigger value="active" className="rounded-md">Active</TabsTrigger>
-                <TabsTrigger value="probation" className="rounded-md">Probation</TabsTrigger>
-                <TabsTrigger value="inactive" className="rounded-md">Inactive</TabsTrigger>
+                <TabsTrigger value="all" className="rounded-md">
+                  All Team
+                </TabsTrigger>
+                <TabsTrigger value="active" className="rounded-md">
+                  Active
+                </TabsTrigger>
+                <TabsTrigger value="probation" className="rounded-md">
+                  Probation
+                </TabsTrigger>
+                <TabsTrigger value="inactive" className="rounded-md">
+                  Inactive
+                </TabsTrigger>
               </TabsList>
 
               <div className="relative w-full md:w-72">
@@ -348,7 +421,9 @@ export default function VolunteersPage() {
                 <AnimatePresence>
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="h-24 text-center">Loading team...</TableCell>
+                      <TableCell colSpan={5} className="h-24 text-center">
+                        Loading team...
+                      </TableCell>
                     </TableRow>
                   ) : filteredVolunteers?.length === 0 ? (
                     <TableRow>
@@ -368,15 +443,22 @@ export default function VolunteersPage() {
                         exit={{ opacity: 0 }}
                         className="group transition-colors hover:bg-muted/30 border-b border-border/50 last:border-0"
                       >
-                        <TableCell className={`py-3 ${user?.preferences?.tableDensity === 'compact' ? 'py-1' : 'py-3'}`}>
+                        <TableCell
+                          className={`py-3 ${user?.preferences?.tableDensity === 'compact' ? 'py-1' : 'py-3'}`}
+                        >
                           <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium font-mono border border-primary/20 shadow-sm">
                             {volunteer.volunteer_id || '-'}
                           </span>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <Avatar className={`${user?.preferences?.tableDensity === 'compact' ? 'h-8 w-8' : 'h-10 w-10'} border-2 border-background shadow-sm`}>
-                              <AvatarImage src={volunteer.profile_picture || undefined} className="object-cover" />
+                            <Avatar
+                              className={`${user?.preferences?.tableDensity === 'compact' ? 'h-8 w-8' : 'h-10 w-10'} border-2 border-background shadow-sm`}
+                            >
+                              <AvatarImage
+                                src={volunteer.profile_picture || undefined}
+                                className="object-cover"
+                              />
                               <AvatarFallback className="bg-primary/10 text-primary font-bold">
                                 {getInitials(volunteer.name)}
                               </AvatarFallback>
@@ -388,14 +470,19 @@ export default function VolunteersPage() {
                               <span className="font-medium text-foreground hover:text-primary hover:underline transition-colors">
                                 {volunteer.name}
                               </span>
-                              <span className="text-xs text-muted-foreground line-clamp-1">{volunteer.email}</span>
+                              <span className="text-xs text-muted-foreground line-clamp-1">
+                                {volunteer.email}
+                              </span>
                             </div>
                           </div>
                         </TableCell>
 
                         <TableCell>
                           <div className="flex flex-col items-start gap-1.5">
-                            <Badge variant="outline" className={`font-medium ${statusConfig[volunteer.status].className}`}>
+                            <Badge
+                              variant="outline"
+                              className={`font-medium ${statusConfig[volunteer.status].className}`}
+                            >
                               {statusConfig[volunteer.status].label}
                             </Badge>
 
@@ -411,14 +498,25 @@ export default function VolunteersPage() {
                         <TableCell className="hidden md:table-cell">
                           <div className="flex flex-col text-sm text-foreground/80">
                             {volunteer.phone ? (
-                              <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-muted-foreground mr-1" />{volunteer.phone}</span>
-                            ) : <span className="text-muted-foreground italic text-xs">No phone</span>}
+                              <span className="flex items-center gap-1">
+                                <Phone className="w-3 h-3 text-muted-foreground mr-1" />
+                                {volunteer.phone}
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground italic text-xs">No phone</span>
+                            )}
                           </div>
                         </TableCell>
 
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => handleView(volunteer)} className="h-8 w-8 text-muted-foreground hover:text-primary" title="View Profile">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleView(volunteer)}
+                              className="h-8 w-8 text-muted-foreground hover:text-primary"
+                              title="View Profile"
+                            >
                               <Eye className="w-4 h-4" />
                             </Button>
                           </div>
@@ -446,12 +544,12 @@ export default function VolunteersPage() {
                       e.preventDefault();
                       if (safePage > 1) setCurrentPage(safePage - 1);
                     }}
-                    className={safePage <= 1 ? "pointer-events-none opacity-50" : undefined}
+                    className={safePage <= 1 ? 'pointer-events-none opacity-50' : undefined}
                   />
                 </PaginationItem>
 
                 {getPageNumbers(safePage, totalPages).map((page, idx) =>
-                  page === "ellipsis" ? (
+                  page === 'ellipsis' ? (
                     <PaginationItem key={`ellipsis-${idx}`}>
                       <PaginationEllipsis />
                     </PaginationItem>
@@ -468,7 +566,7 @@ export default function VolunteersPage() {
                         {page}
                       </PaginationLink>
                     </PaginationItem>
-                  )
+                  ),
                 )}
 
                 <PaginationItem>
@@ -478,7 +576,9 @@ export default function VolunteersPage() {
                       e.preventDefault();
                       if (safePage < totalPages) setCurrentPage(safePage + 1);
                     }}
-                    className={safePage >= totalPages ? "pointer-events-none opacity-50" : undefined}
+                    className={
+                      safePage >= totalPages ? 'pointer-events-none opacity-50' : undefined
+                    }
                   />
                 </PaginationItem>
               </PaginationContent>
@@ -504,7 +604,6 @@ export default function VolunteersPage() {
         volunteer={selectedVolunteer}
         onEdit={(v: Volunteer) => handleEdit(v)}
       />
-
     </div>
   );
 }

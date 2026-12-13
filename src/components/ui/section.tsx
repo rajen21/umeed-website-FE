@@ -1,6 +1,6 @@
-import { cn } from "../../lib/utils";
-import { type ReactNode } from "react";
-import { motion } from "framer-motion";
+import { cn } from '../../lib/utils';
+import { type ReactNode } from 'react';
+import { motion } from 'framer-motion';
 
 interface SectionProps {
   children: ReactNode;
@@ -11,10 +11,8 @@ interface SectionProps {
 
 export function Section({ children, className, containerClassName, id }: SectionProps) {
   return (
-    <section id={id} className={cn("py-16 md:py-24", className)}>
-      <div className={cn("container mx-auto px-4", containerClassName)}>
-        {children}
-      </div>
+    <section id={id} className={cn('py-16 md:py-24', className)}>
+      <div className={cn('container mx-auto px-4', containerClassName)}>{children}</div>
     </section>
   );
 }
@@ -23,7 +21,7 @@ interface SectionHeaderProps {
   badge?: string;
   title: string;
   description?: string;
-  align?: "left" | "center";
+  align?: 'left' | 'center';
   className?: string;
 }
 
@@ -31,7 +29,7 @@ export function SectionHeader({
   badge,
   title,
   description,
-  align = "center",
+  align = 'center',
   className,
 }: SectionHeaderProps) {
   return (
@@ -39,11 +37,11 @@ export function SectionHeader({
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false, amount: 0.3 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
+      transition={{ duration: 0.7, ease: 'easeOut' }}
       className={cn(
-        "max-w-3xl mb-12 md:mb-16",
-        align === "center" && "mx-auto text-center",
-        className
+        'max-w-3xl mb-12 md:mb-16',
+        align === 'center' && 'mx-auto text-center',
+        className,
       )}
     >
       {badge && (

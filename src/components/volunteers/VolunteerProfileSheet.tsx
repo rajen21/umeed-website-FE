@@ -1,26 +1,43 @@
-
-import { useState } from "react";
-import { Sheet, SheetContent } from "../../components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "../../components/ui/avatar";
-import { Badge } from "../../components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { format } from "date-fns";
-import { User, MapPin, Phone, Mail, Briefcase, Award, Calendar, Clock, Activity, Languages, FileText, RotateCcw, Trash2, Pencil, CheckCircle2, Check, X } from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { volunteersApi } from "../../services/volunteersApi";
-import { attendanceApi } from "../../services/attendanceApi";
+import { useState } from 'react';
+import { Sheet, SheetContent } from '../../components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar';
+import { Badge } from '../../components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { format } from 'date-fns';
+import {
+  User,
+  MapPin,
+  Phone,
+  Mail,
+  Briefcase,
+  Award,
+  Calendar,
+  Clock,
+  Activity,
+  Languages,
+  FileText,
+  RotateCcw,
+  Trash2,
+  Pencil,
+  CheckCircle2,
+  Check,
+  X,
+} from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { volunteersApi } from '../../services/volunteersApi';
+import { attendanceApi } from '../../services/attendanceApi';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   IMAGE_UPLOAD_ACCEPT,
   mediaApi,
   validateMediaFile,
-} from "../../services/mediaApi";
-import { toast } from "sonner";
-import { useAuth } from "../../contexts/AuthContext";
-import { ImageCropDialog } from "../../components/profile/ImageCropDialog";
-import { Input } from "../../components/ui/input";
+} from '../../services/mediaApi';
+import { toast } from 'sonner';
+import { useAuth } from '../../contexts/AuthContext';
+import { ImageCropDialog } from '../../components/profile/ImageCropDialog';
+import { Input } from '../../components/ui/input';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,15 +47,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "../../components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "../../components/ui/dialog";
-import { generateVolunteerId, getVolunteerSequentialNumber } from "../../lib/volunteerConfig";
-import type { Volunteer } from "../../types/volunteer";
+} from '../../components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
+import { generateVolunteerId, getVolunteerSequentialNumber } from '../../lib/volunteerConfig';
+import type { Volunteer } from '../../types/volunteer';
 
 // Define locally to match VolunteersPage or import if moved to types
 
@@ -49,14 +61,19 @@ interface VolunteerProfileSheetProps {
   onEdit?: (volunteer: Volunteer) => void;
 }
 
-export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: VolunteerProfileSheetProps) {
+export function VolunteerProfileSheet({
+  volunteer,
+  isOpen,
+  onClose,
+  onEdit,
+}: VolunteerProfileSheetProps) {
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const queryClient = useQueryClient();
   const { isSuperAdmin } = useAuth();
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [cropDialogOpen, setCropDialogOpen] = useState(false);
-  const [imageToCrop, setImageToCrop] = useState<string>("");
+  const [imageToCrop, setImageToCrop] = useState<string>('');
 
   const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files || event.target.files.length === 0) return;
@@ -94,17 +111,16 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
       // Try to update auth metadata if user_id linked (best effort)
       if (volunteer?.user_id) {
         // Admin API to update other user? Only possible with service role.
-        // Supabase Client here is likely public/anon/user role. 
+        // Supabase Client here is likely public/anon/user role.
         // Admin cannot update another user's metadata easily without Edge Function.
         // We will skip auth metadata update for now and rely on listeners or just DB.
       }
 
-      await queryClient.invalidateQueries({ queryKey: ["volunteers"] });
-      toast.success("Profile picture updated");
-
+      await queryClient.invalidateQueries({ queryKey: ['volunteers'] });
+      toast.success('Profile picture updated');
     } catch (error: any) {
-      console.error("Avatar upload error:", error);
-      toast.error("Upload failed: " + error.message);
+      console.error('Avatar upload error:', error);
+      toast.error('Upload failed: ' + error.message);
     } finally {
       setUploadingAvatar(false);
     }
@@ -113,20 +129,20 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
   if (!volunteer) return null;
 
   const statusConfig = {
-    approved: { label: "Active", className: "bg-green-100 text-green-700 border-green-200" },
-    pending: { label: "Probation", className: "bg-amber-100 text-amber-700 border-amber-200" },
-    rejected: { label: "Rejected", className: "bg-red-100 text-red-700 border-red-200" },
-    inactive: { label: "Inactive", className: "bg-slate-100 text-slate-700 border-slate-200" },
+    approved: { label: 'Active', className: 'bg-green-100 text-green-700 border-green-200' },
+    pending: { label: 'Probation', className: 'bg-amber-100 text-amber-700 border-amber-200' },
+    rejected: { label: 'Rejected', className: 'bg-red-100 text-red-700 border-red-200' },
+    inactive: { label: 'Inactive', className: 'bg-slate-100 text-slate-700 border-slate-200' },
   };
 
   const handleRevertToProbation = async () => {
     try {
       await volunteersApi.update(volunteer.id, { status: 'pending' } as any);
-      await queryClient.invalidateQueries({ queryKey: ["volunteers"] });
-      toast.success("Volunteer reverted to probation status");
+      await queryClient.invalidateQueries({ queryKey: ['volunteers'] });
+      toast.success('Volunteer reverted to probation status');
       onClose();
     } catch (error: any) {
-      toast.error("Failed to update status: " + error.message);
+      toast.error('Failed to update status: ' + error.message);
     }
   };
 
@@ -155,22 +171,22 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
       }
 
       await volunteersApi.update(volunteer.id, updateData as any);
-      await queryClient.invalidateQueries({ queryKey: ["volunteers"] });
-      toast.success("Volunteer approved (Probation Skipped)");
+      await queryClient.invalidateQueries({ queryKey: ['volunteers'] });
+      toast.success('Volunteer approved (Probation Skipped)');
       onClose();
     } catch (error: any) {
-      toast.error("Failed to skip probation: " + error.message);
+      toast.error('Failed to skip probation: ' + error.message);
     }
   };
 
   const handleDelete = async () => {
     try {
       await volunteersApi.remove(volunteer.id);
-      await queryClient.invalidateQueries({ queryKey: ["volunteers"] });
-      toast.success("Volunteer deleted successfully");
+      await queryClient.invalidateQueries({ queryKey: ['volunteers'] });
+      toast.success('Volunteer deleted successfully');
       onClose();
     } catch (error: any) {
-      toast.error("Delete failed: " + error.message);
+      toast.error('Delete failed: ' + error.message);
     }
   };
 
@@ -185,8 +201,16 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
                 <div className="flex flex-col sm:flex-row items-center gap-4">
                   <div className="relative group">
                     <Avatar className="h-20 w-20 border-2 border-background shadow-lg text-2xl">
-                      <AvatarImage src={volunteer.profile_picture || `https://api.dicebear.com/7.x/initials/svg?seed=${volunteer.name}`} className="object-cover" />
-                      <AvatarFallback>{volunteer.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                      <AvatarImage
+                        src={
+                          volunteer.profile_picture ||
+                          `https://api.dicebear.com/7.x/initials/svg?seed=${volunteer.name}`
+                        }
+                        className="object-cover"
+                      />
+                      <AvatarFallback>
+                        {volunteer.name.substring(0, 2).toUpperCase()}
+                      </AvatarFallback>
                     </Avatar>
                     {isSuperAdmin && (
                       <label
@@ -210,24 +234,33 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
                     <h2 className="text-2xl font-bold">{volunteer.name}</h2>
                     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mt-1 text-muted-foreground text-sm">
                       <Mail className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate max-w-[200px] sm:max-w-none">{volunteer.email || "No Email"}</span>
+                      <span className="truncate max-w-[200px] sm:max-w-none">
+                        {volunteer.email || 'No Email'}
+                      </span>
                       <span className="text-muted-foreground/40">•</span>
                       <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded-md shrink-0">
-                        {volunteer.volunteer_id || "ID: N/A"}
+                        {volunteer.volunteer_id || 'ID: N/A'}
                       </span>
                     </div>
                     <div className="flex items-center gap-3 mt-2">
-                      <Badge variant="outline" className={statusConfig[volunteer.status]?.className || ""}>
+                      <Badge
+                        variant="outline"
+                        className={statusConfig[volunteer.status]?.className || ''}
+                      >
                         {statusConfig[volunteer.status]?.label || volunteer.status}
                       </Badge>
-                      {volunteer.status === "pending" && (
+                      {volunteer.status === 'pending' && (
                         <>
-                          <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">{volunteer.attendance_count || 0}/12</span>
+                          <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                            {volunteer.attendance_count || 0}/12
+                          </span>
                           <div className="flex-1 min-w-24 max-w-40 bg-amber-200 dark:bg-amber-700 rounded-full h-2 overflow-hidden">
                             {(volunteer.attendance_count || 0) > 0 && (
                               <div
                                 className="bg-amber-500 h-2 rounded-full transition-all"
-                                style={{ width: `${((volunteer.attendance_count || 0) / 12) * 100}%` }}
+                                style={{
+                                  width: `${((volunteer.attendance_count || 0) / 12) * 100}%`,
+                                }}
                               />
                             )}
                           </div>
@@ -262,10 +295,22 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
                         Revert
                       </Button>
                     )}
-                    <Button variant="ghost" size="icon" onClick={() => onEdit(volunteer)} title="Edit Profile" className="h-8 w-8">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onEdit(volunteer)}
+                      title="Edit Profile"
+                      className="h-8 w-8"
+                    >
                       <Pencil className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => setShowDeleteAlert(true)} title="Delete Volunteer" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowDeleteAlert(true)}
+                      title="Delete Volunteer"
+                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                    >
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
@@ -275,16 +320,28 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
 
             <Tabs defaultValue="overview" className="flex-1 flex flex-col">
               <TabsList className="w-full justify-start rounded-none border-b h-12 px-4 bg-transparent overflow-x-auto flex-nowrap shrink-0">
-                <TabsTrigger value="overview" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
+                <TabsTrigger
+                  value="overview"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap"
+                >
                   Overview
                 </TabsTrigger>
-                <TabsTrigger value="professional" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
+                <TabsTrigger
+                  value="professional"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap"
+                >
                   Professional & Skills
                 </TabsTrigger>
-                <TabsTrigger value="documents" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
+                <TabsTrigger
+                  value="documents"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap"
+                >
                   Documents
                 </TabsTrigger>
-                <TabsTrigger value="attendance" className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap">
+                <TabsTrigger
+                  value="attendance"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none rounded-none border-b-2 border-transparent data-[state=active]:border-primary whitespace-nowrap"
+                >
                   Attendance History
                 </TabsTrigger>
               </TabsList>
@@ -318,7 +375,10 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              <AlertDialogAction
+                onClick={handleDelete}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
                 Delete
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -342,27 +402,29 @@ function OverviewTab({ volunteer }: { volunteer: Volunteer }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Contact & Personal</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Contact & Personal
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center gap-2 text-sm">
               <Phone className="w-4 h-4 text-primary/70" />
-              <span className="font-semibold">Phone:</span> {volunteer.phone || "N/A"}
+              <span className="font-semibold">Phone:</span> {volunteer.phone || 'N/A'}
             </div>
             <div className="flex items-center gap-2 text-sm">
               <User className="w-4 h-4 text-primary/70" />
-              <span className="font-semibold">Gender:</span> {volunteer.gender || "N/A"}
+              <span className="font-semibold">Gender:</span> {volunteer.gender || 'N/A'}
             </div>
             <div className="flex items-center gap-2 text-sm">
               <Calendar className="w-4 h-4 text-primary/70" />
-              <span className="font-semibold">Age:</span> {volunteer.age || "N/A"} yrs
+              <span className="font-semibold">Age:</span> {volunteer.age || 'N/A'} yrs
             </div>
             <div className="flex gap-2 text-sm">
               <div className="flex gap-2 text-sm items-start">
                 <MapPin className="w-4 h-4 text-primary" />
-                <span className="font-semibold">Address:</span> 
-              </div> 
-              {volunteer.address || "N/A"}
+                <span className="font-semibold">Address:</span>
+              </div>
+              {volunteer.address || 'N/A'}
             </div>
           </CardContent>
         </Card>
@@ -379,7 +441,10 @@ function OverviewTab({ volunteer }: { volunteer: Volunteer }) {
         <CardContent>
           <div className="flex items-center gap-2 text-sm">
             <Calendar className="w-4 h-4 text-muted-foreground" />
-            <span>Joined on: {volunteer.joined_at ? format(new Date(volunteer.joined_at), "PPP") : "Unknown Date"}</span>
+            <span>
+              Joined on:{' '}
+              {volunteer.joined_at ? format(new Date(volunteer.joined_at), 'PPP') : 'Unknown Date'}
+            </span>
           </div>
         </CardContent>
       </Card>
@@ -389,7 +454,7 @@ function OverviewTab({ volunteer }: { volunteer: Volunteer }) {
 
 function StatsSummary({ volunteerId }: { volunteerId: string }) {
   const { data: stats } = useQuery({
-    queryKey: ["volunteer-stats", volunteerId],
+    queryKey: ['volunteer-stats', volunteerId],
     queryFn: async () => {
       const data = await attendanceApi.getVolunteerAttendance({ volunteer_id: volunteerId });
 
@@ -397,24 +462,30 @@ function StatsSummary({ volunteerId }: { volunteerId: string }) {
       const present = data.filter((r: any) => r.status === 'present').length;
       const rate = total ? Math.round((present / total) * 100) : 0;
       return { total, present, rate };
-    }
+    },
   });
 
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">Attendance Stats</CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          Attendance Stats
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         <div className="flex justify-between items-center">
           <span className="text-sm">Attendance Rate</span>
-          <span className={`text-lg font-bold ${stats?.rate && stats.rate > 80 ? "text-green-600" : "text-amber-600"}`}>
+          <span
+            className={`text-lg font-bold ${stats?.rate && stats.rate > 80 ? 'text-green-600' : 'text-amber-600'}`}
+          >
             {stats?.rate || 0}%
           </span>
         </div>
         <div className="flex justify-between items-center text-sm">
           <span>Sessions Attended</span>
-          <span className="font-semibold">{stats?.present || 0} / {stats?.total || 0}</span>
+          <span className="font-semibold">
+            {stats?.present || 0} / {stats?.total || 0}
+          </span>
         </div>
       </CardContent>
     </Card>
@@ -433,14 +504,18 @@ function ProfessionalTab({ volunteer }: { volunteer: Volunteer }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-3 bg-secondary/10 rounded-lg">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Occupation</p>
-              <p className="font-semibold text-lg">{volunteer.occupation || "N/A"}</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
+                Occupation
+              </p>
+              <p className="font-semibold text-lg">{volunteer.occupation || 'N/A'}</p>
             </div>
             <div className="p-3 bg-secondary/10 rounded-lg">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Availability</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
+                Availability
+              </p>
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-green-600" />
-                <p className="font-medium">{volunteer.availability || "N/A"}</p>
+                <p className="font-medium">{volunteer.availability || 'N/A'}</p>
               </div>
             </div>
           </div>
@@ -455,13 +530,17 @@ function ProfessionalTab({ volunteer }: { volunteer: Volunteer }) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <p className="text-sm text-muted-foreground mb-2 flex items-center gap-2">
-              Skills
-            </p>
+            <p className="text-sm text-muted-foreground mb-2 flex items-center gap-2">Skills</p>
             <div className="flex flex-wrap gap-2">
-              {volunteer.skills && volunteer.skills.length > 0 ? (volunteer.skills).map((s, i) => (
-                <Badge key={i} variant="secondary">{s}</Badge>
-              )) : <span className="text-sm text-muted-foreground italic">No skills listed</span>}
+              {volunteer.skills && volunteer.skills.length > 0 ? (
+                volunteer.skills.map((s, i) => (
+                  <Badge key={i} variant="secondary">
+                    {s}
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-sm text-muted-foreground italic">No skills listed</span>
+              )}
             </div>
           </div>
           <div className="pt-4 border-t">
@@ -469,9 +548,15 @@ function ProfessionalTab({ volunteer }: { volunteer: Volunteer }) {
               <Languages className="w-4 h-4" /> Languages
             </p>
             <div className="flex flex-wrap gap-2">
-              {volunteer.preferred_languages && volunteer.preferred_languages.length > 0 ? (volunteer.preferred_languages).map((l, i) => (
-                <Badge key={i} variant="outline">{l}</Badge>
-              )) : <span className="text-sm text-muted-foreground italic">No languages listed</span>}
+              {volunteer.preferred_languages && volunteer.preferred_languages.length > 0 ? (
+                volunteer.preferred_languages.map((l, i) => (
+                  <Badge key={i} variant="outline">
+                    {l}
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-sm text-muted-foreground italic">No languages listed</span>
+              )}
             </div>
           </div>
         </CardContent>
@@ -480,9 +565,15 @@ function ProfessionalTab({ volunteer }: { volunteer: Volunteer }) {
   );
 }
 
-function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (volunteer: Volunteer) => void }) {
+function DocumentsTab({
+  volunteer,
+  onEdit,
+}: {
+  volunteer: Volunteer;
+  onEdit?: (volunteer: Volunteer) => void;
+}) {
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
-  const [editingName, setEditingName] = useState("");
+  const [editingName, setEditingName] = useState('');
 
   const handleRename = async (index: number) => {
     if (!volunteer.documents || !editingName.trim()) return;
@@ -492,15 +583,15 @@ function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (v
 
     try {
       await volunteersApi.update(volunteer.id, { documents: newDocs } as any);
-      toast.success("Document renamed");
+      toast.success('Document renamed');
       if (onEdit) {
         onEdit({ ...volunteer, documents: newDocs });
       }
     } catch {
-      toast.error("Failed to rename document");
+      toast.error('Failed to rename document');
     }
     setEditingIdx(null);
-    setEditingName("");
+    setEditingName('');
   };
 
   const handleDelete = async (index: number) => {
@@ -510,18 +601,18 @@ function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (v
 
     try {
       await volunteersApi.update(volunteer.id, { documents: newDocs } as any);
-      toast.success("Document deleted");
+      toast.success('Document deleted');
       if (onEdit) {
         onEdit({ ...volunteer, documents: newDocs });
       }
     } catch {
-      toast.error("Failed to delete document");
+      toast.error('Failed to delete document');
     }
   };
 
   const startEditing = (index: number) => {
     setEditingIdx(index);
-    setEditingName(volunteer.documents?.[index]?.name || "");
+    setEditingName(volunteer.documents?.[index]?.name || '');
   };
 
   const [viewingDoc, setViewingDoc] = useState<{ name: string; url: string } | null>(null);
@@ -538,7 +629,10 @@ function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (v
           {volunteer.documents && volunteer.documents.length > 0 ? (
             <div className="space-y-2">
               {volunteer.documents.map((doc, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3 border rounded-md bg-secondary/5 hover:bg-secondary/10 transition-colors gap-2">
+                <div
+                  key={idx}
+                  className="flex items-center justify-between p-3 border rounded-md bg-secondary/5 hover:bg-secondary/10 transition-colors gap-2"
+                >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <FileText className="w-5 h-5 text-blue-500 shrink-0" />
                     {editingIdx === idx ? (
@@ -550,10 +644,20 @@ function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (v
                           autoFocus
                           onKeyDown={(e) => e.key === 'Enter' && handleRename(idx)}
                         />
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600 shrink-0" onClick={() => handleRename(idx)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-green-600 shrink-0"
+                          onClick={() => handleRename(idx)}
+                        >
                           <Check className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setEditingIdx(null)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 shrink-0"
+                          onClick={() => setEditingIdx(null)}
+                        >
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
@@ -571,10 +675,20 @@ function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (v
                       </Button>
                       {onEdit && (
                         <>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEditing(idx)}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => startEditing(idx)}
+                          >
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(idx)}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => handleDelete(idx)}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </>
@@ -600,13 +714,20 @@ function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (v
             <DialogTitle className="truncate">{viewingDoc?.name}</DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-auto bg-muted/20 flex items-center justify-center p-4">
-            {viewingDoc && (
-              viewingDoc.url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                <img src={viewingDoc.url} alt={viewingDoc.name} className="max-w-full max-h-full object-contain shadow-sm" />
+            {viewingDoc &&
+              (viewingDoc.url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                <img
+                  src={viewingDoc.url}
+                  alt={viewingDoc.name}
+                  className="max-w-full max-h-full object-contain shadow-sm"
+                />
               ) : (
-                <iframe src={viewingDoc.url} className="w-full h-full border-0 rounded-md bg-white shadow-sm" title={viewingDoc.name} />
-              )
-            )}
+                <iframe
+                  src={viewingDoc.url}
+                  className="w-full h-full border-0 rounded-md bg-white shadow-sm"
+                  title={viewingDoc.name}
+                />
+              ))}
           </div>
         </DialogContent>
       </Dialog>
@@ -616,7 +737,7 @@ function DocumentsTab({ volunteer, onEdit }: { volunteer: Volunteer; onEdit?: (v
 
 function AttendanceHistoryTab({ volunteerId }: { volunteerId: string }) {
   const { data: history, isLoading } = useQuery({
-    queryKey: ["volunteer-attendance-history", volunteerId],
+    queryKey: ['volunteer-attendance-history', volunteerId],
     queryFn: async () => {
       const data = await attendanceApi.getVolunteerAttendance({ volunteer_id: volunteerId });
       return data.map((record: any) => ({
@@ -624,28 +745,39 @@ function AttendanceHistoryTab({ volunteerId }: { volunteerId: string }) {
         location: record?.location ?? null,
         status: record.status,
       }));
-    }
+    },
   });
 
   if (isLoading) return <div className="p-8 text-center animate-pulse">Loading history...</div>;
-  if (!history?.length) return <div className="p-8 text-center text-muted-foreground">No attendance records found.</div>;
+  if (!history?.length)
+    return (
+      <div className="p-8 text-center text-muted-foreground">No attendance records found.</div>
+    );
 
   return (
     <div className="space-y-4">
       {history.map((record: any, i: number) => (
-        <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-card border rounded-lg shadow-sm">
+        <div
+          key={i}
+          className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-card border rounded-lg shadow-sm"
+        >
           <div className="flex items-start gap-4 mb-2 sm:mb-0">
             <div className="p-2 bg-primary/10 rounded-full text-primary mt-1">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <p className="font-semibold text-base">{record.date ? format(new Date(record.date), "PPP") : "Unknown Date"}</p>
+              <p className="font-semibold text-base">
+                {record.date ? format(new Date(record.date), 'PPP') : 'Unknown Date'}
+              </p>
               <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                <MapPin className="w-3 h-3" /> {record.location || "Unknown Location"}
+                <MapPin className="w-3 h-3" /> {record.location || 'Unknown Location'}
               </p>
             </div>
           </div>
-          <Badge variant={record.status === "present" ? "default" : "secondary"} className="uppercase self-start sm:self-center">
+          <Badge
+            variant={record.status === 'present' ? 'default' : 'secondary'}
+            className="uppercase self-start sm:self-center"
+          >
             {record.status}
           </Badge>
         </div>

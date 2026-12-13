@@ -33,13 +33,11 @@ apiClient.interceptors.response.use(
     // Surface the backend's error message (e.g. "User already exists") so
     // every `err.message` / `(err as Error).message` call site downstream
     // shows it instead of axios's generic "Request failed with status code…"
-    const backendMessage =
-      error.response?.data?.message ?? error.response?.data?.error;
+    const backendMessage = error.response?.data?.message ?? error.response?.data?.error;
     if (backendMessage) {
       error.message = backendMessage;
     } else if (!error.response && error.message === 'Network Error') {
-      error.message =
-        'Could not reach the server. Check your internet connection and try again.';
+      error.message = 'Could not reach the server. Check your internet connection and try again.';
     }
 
     return Promise.reject(error);

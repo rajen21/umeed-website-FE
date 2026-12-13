@@ -1,25 +1,25 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { sessionsApi } from "../../services/sessionsApi";
-import { attendanceApi } from "../../services/attendanceApi";
-import { studentsApi } from "../../services/studentsApi";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
-import { AttendanceMarking } from "../../components/attendance/AttendanceMarking";
-import { AttendanceHistory } from "../../components/attendance/AttendanceHistory";
-import { ClipboardCheck, History, Calendar, Users, CheckCircle2, TrendingUp } from "lucide-react";
-import { Card, CardContent } from "../../components/ui/card";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { sessionsApi } from '../../services/sessionsApi';
+import { attendanceApi } from '../../services/attendanceApi';
+import { studentsApi } from '../../services/studentsApi';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { AttendanceMarking } from '../../components/attendance/AttendanceMarking';
+import { AttendanceHistory } from '../../components/attendance/AttendanceHistory';
+import { ClipboardCheck, History, Calendar, Users, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Card, CardContent } from '../../components/ui/card';
 
 export default function AttendancePage() {
-  const [activeTab, setActiveTab] = useState("mark");
+  const [activeTab, setActiveTab] = useState('mark');
 
   const { data: stats } = useQuery({
-    queryKey: ["attendance-page-stats"],
+    queryKey: ['attendance-page-stats'],
     queryFn: async () => {
       const [sessions, studentAttendance, volunteerAttendance, students] = await Promise.all([
         sessionsApi.getAll(),
-        attendanceApi.getStudentAttendance({ status: "present" }),
-        attendanceApi.getVolunteerAttendance({ status: "present" }),
-        studentsApi.getAll({ status: "active" }),
+        attendanceApi.getStudentAttendance({ status: 'present' }),
+        attendanceApi.getVolunteerAttendance({ status: 'present' }),
+        studentsApi.getAll({ status: 'active' }),
       ]);
 
       const totalSessions = sessions.length;
@@ -30,7 +30,7 @@ export default function AttendancePage() {
         activeStudents: students.length,
         avgAttendance: totalSessions ? Math.round(totalPresent / totalSessions) : 0,
       };
-    }
+    },
   });
 
   return (
@@ -48,28 +48,28 @@ export default function AttendancePage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           {
-            label: "Total Sessions",
+            label: 'Total Sessions',
             value: stats?.totalSessions || 0,
             icon: Calendar,
-            color: "text-blue-600 bg-blue-100 dark:bg-blue-900/20"
+            color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/20',
           },
           {
-            label: "Avg. Attendance",
+            label: 'Avg. Attendance',
             value: stats?.avgAttendance || 0,
             icon: Users,
-            color: "text-indigo-600 bg-indigo-100 dark:bg-indigo-900/20"
+            color: 'text-indigo-600 bg-indigo-100 dark:bg-indigo-900/20',
           },
           {
-            label: "Total Check-ins",
+            label: 'Total Check-ins',
             value: stats?.totalPresent || 0,
             icon: CheckCircle2,
-            color: "text-green-600 bg-green-100 dark:bg-green-900/20"
+            color: 'text-green-600 bg-green-100 dark:bg-green-900/20',
           },
           {
-            label: "Active Students",
+            label: 'Active Students',
             value: stats?.activeStudents || 0,
             icon: TrendingUp,
-            color: "text-amber-600 bg-amber-100 dark:bg-amber-900/20"
+            color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/20',
           },
         ].map((stat, i) => (
           <Card key={i} className="border-none shadow-sm bg-card/50 backdrop-blur-sm">

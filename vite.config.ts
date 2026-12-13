@@ -28,9 +28,7 @@ function appsScriptProxy(appsScriptUrl: string): Plugin {
         }
 
         try {
-          const query = req.url?.includes('?')
-            ? req.url.slice(req.url.indexOf('?'))
-            : '';
+          const query = req.url?.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
           const targetUrl = `${appsScriptUrl}${query}`;
 
           if (req.method === 'POST') {
@@ -54,18 +52,14 @@ function appsScriptProxy(appsScriptUrl: string): Plugin {
           const response = await fetch(targetUrl, { redirect: 'follow' });
           const text = await response.text();
           res.statusCode = response.status;
-          res.setHeader(
-            'Content-Type',
-            response.headers.get('content-type') || 'application/json',
-          );
+          res.setHeader('Content-Type', response.headers.get('content-type') || 'application/json');
           res.end(text);
         } catch (error) {
           res.statusCode = 502;
           res.end(
             JSON.stringify({
               success: false,
-              error:
-                error instanceof Error ? error.message : 'Proxy request failed',
+              error: error instanceof Error ? error.message : 'Proxy request failed',
             }),
           );
         }

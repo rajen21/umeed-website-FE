@@ -1,10 +1,10 @@
-import { motion } from "framer-motion";
-import { Calendar, MapPin, Image as ImageIcon } from "lucide-react";
-import { Section, SectionHeader } from "../components/ui/section";
-import { Badge } from "../components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
-import { eventsApi } from "../services/eventsApi";
-import { format } from "date-fns";
+import { motion } from 'framer-motion';
+import { Calendar, MapPin, Image as ImageIcon } from 'lucide-react';
+import { Section, SectionHeader } from '../components/ui/section';
+import { Badge } from '../components/ui/badge';
+import { useQuery } from '@tanstack/react-query';
+import { eventsApi } from '../services/eventsApi';
+import { format } from 'date-fns';
 
 type PublicEvent = {
   id: string;
@@ -19,11 +19,13 @@ type PublicEvent = {
 
 const Events = () => {
   const { data, isLoading } = useQuery({
-    queryKey: ["events-public"],
+    queryKey: ['events-public'],
     queryFn: async () => {
       const data = await eventsApi.getAll();
-      return (data as PublicEvent[]).sort((a, b) =>
-        new Date(b.event_date ?? b.date ?? 0).getTime() - new Date(a.event_date ?? a.date ?? 0).getTime()
+      return (data as PublicEvent[]).sort(
+        (a, b) =>
+          new Date(b.event_date ?? b.date ?? 0).getTime() -
+          new Date(a.event_date ?? a.date ?? 0).getTime(),
       );
     },
   });
@@ -46,8 +48,8 @@ const Events = () => {
               Moments of Joy
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Explore our events and celebrations that bring our community together
-              and create lasting memories for our students.
+              Explore our events and celebrations that bring our community together and create
+              lasting memories for our students.
             </p>
           </motion.div>
         </div>
@@ -76,7 +78,11 @@ const Events = () => {
                 {/* Placeholder Image Area */}
                 <div className="aspect-video bg-gradient-to-br from-primary/10 to-accent/10 relative flex items-center justify-center">
                   {event.event_media?.[0]?.url ? (
-                    <img src={event.event_media[0].url} alt={event.title} className="w-full h-full object-cover" />
+                    <img
+                      src={event.event_media[0].url}
+                      alt={event.title}
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <ImageIcon className="w-8 h-8" />
@@ -110,14 +116,16 @@ const Events = () => {
                   <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
-                      <span>{(() => {
-                        const d = (event.event_date || event.date) as string;
-                        return d ? format(new Date(d), "PPP") : "";
-                      })()}</span>
+                      <span>
+                        {(() => {
+                          const d = (event.event_date || event.date) as string;
+                          return d ? format(new Date(d), 'PPP') : '';
+                        })()}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="w-4 h-4" />
-                      <span>{event.location || ""}</span>
+                      <span>{event.location || ''}</span>
                     </div>
                   </div>
                 </div>
@@ -137,7 +145,16 @@ const Events = () => {
           description="A glimpse into the joyful moments shared at UMEED."
         />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {["/gallery/memory1.jpg", "/gallery/memory2.jpg", "/gallery/memory3.jpg", "/gallery/memory4.jpg", "/gallery/memory5.jpg", "/gallery/memory6.jpg", "/gallery/memory7.jpg", "/gallery/memory8.jpg"].map((src, index) => (
+          {[
+            '/gallery/memory1.jpg',
+            '/gallery/memory2.jpg',
+            '/gallery/memory3.jpg',
+            '/gallery/memory4.jpg',
+            '/gallery/memory5.jpg',
+            '/gallery/memory6.jpg',
+            '/gallery/memory7.jpg',
+            '/gallery/memory8.jpg',
+          ].map((src, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, scale: 0.95 }}
