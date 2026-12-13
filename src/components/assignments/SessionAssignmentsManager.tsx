@@ -230,12 +230,23 @@ export function SessionAssignmentsManager({
       queryClient.invalidateQueries({
         queryKey: ["student-attendance-history"],
       });
+      if (created > 0) {
+        queryClient.invalidateQueries({ queryKey: ["existing-attendance"] });
+        queryClient.invalidateQueries({ queryKey: ["attendance-page-stats"] });
+        queryClient.invalidateQueries({ queryKey: ["session-attendance"] });
+        queryClient.invalidateQueries({ queryKey: ["my-volunteer-attendance"] });
+        queryClient.invalidateQueries({ queryKey: ["volunteers"] });
+        queryClient.invalidateQueries({
+          queryKey: ["volunteer-dashboard-stats"],
+        });
+      }
 
       const details: string[] = [];
       if (created > 0) {
         details.push(
           `Assigned ${created} student${created === 1 ? "" : "s"}`,
         );
+        details.push("Attendance marked present");
       }
       if (skipped > 0) {
         details.push(`${skipped} already assigned`);
