@@ -194,6 +194,35 @@ export const attendanceApi = {
       })
       .then((r) => r.data),
 
+  createAssignmentsBulk: (data: {
+    session_id: string;
+    volunteer_id: string;
+    student_ids: string[];
+    session_date?: string;
+    subject?: string;
+    topic?: string;
+    notes?: string;
+    status?: string;
+  }) =>
+    apiClient
+      .post<{ created: number; skipped: number; failed: number }>(
+        '/student_attendance/assignments/bulk',
+        {
+          session_id: data.session_id,
+          volunteer_id: data.volunteer_id,
+          student_ids: data.student_ids,
+          sessionId: data.session_id,
+          volunteerId: data.volunteer_id,
+          studentIds: data.student_ids,
+          ...(data.session_date ? { session_date: data.session_date } : {}),
+          ...(data.subject !== undefined ? { subject: data.subject } : {}),
+          ...(data.topic !== undefined ? { topic: data.topic } : {}),
+          ...(data.notes !== undefined ? { notes: data.notes } : {}),
+          ...(data.status !== undefined ? { status: data.status } : {}),
+        },
+      )
+      .then((r) => r.data),
+
   updateAssignment: (id: string, data: UpdateSessionAssignmentPayload) =>
     apiClient
       .patch<SessionAssignment>(`/student_attendance/assignments/${id}`, {
@@ -289,7 +318,7 @@ export function attendanceRecordToMap(
   return map;
 }
 
-/** Assign one volunteer to multiple students in small batches. */
+/** Assign one volunteer to multiple students (uses /assignments/bulk with sequential fallback). */
 export async function createAssignmentsForVolunteer(
   session_id: string,
   volunteer_id: string,
@@ -302,36 +331,43 @@ export async function createAssignmentsForVolunteer(
     status?: string;
   },
 ): Promise<{ created: number; skipped: number; failed: number }> {
+  try {
+    return await attendanceApi.createAssignmentsBulk({
+      session_id,
+      volunteer_id,
+      student_ids,
+      ...details,
+    });
+  } catch (error: unknown) {
+    const status = (error as { response?: { status?: number } }).response
+      ?.status;
+    // Older API without /assignments/bulk — fall back to sequential single calls
+    // so concurrent transactions do not contend on the same volunteer lock.
+    if (status !== 404 && status !== 405) throw error;
+  }
+
   let created = 0;
   let skipped = 0;
   let failed = 0;
   let firstError: unknown = null;
 
-  for (let i = 0; i < student_ids.length; i += 6) {
-    const batch = student_ids.slice(i, i + 6);
-    const results = await Promise.allSettled(
-      batch.map((student_id) =>
-        attendanceApi.createAssignment({
-          session_id,
-          volunteer_id,
-          student_id,
-          ...details,
-        }),
-      ),
-    );
-
-    for (const result of results) {
-      if (result.status === 'fulfilled') {
-        created += 1;
+  for (const student_id of student_ids) {
+    try {
+      await attendanceApi.createAssignment({
+        session_id,
+        volunteer_id,
+        student_id,
+        ...details,
+      });
+      created += 1;
+    } catch (error: unknown) {
+      const status = (error as { response?: { status?: number } }).response
+        ?.status;
+      if (status === 409) {
+        skipped += 1;
       } else {
-        const status = (result.reason as { response?: { status?: number } })
-          .response?.status;
-        if (status === 409) {
-          skipped += 1;
-        } else {
-          failed += 1;
-          if (!firstError) firstError = result.reason;
-        }
+        failed += 1;
+        if (!firstError) firstError = error;
       }
     }
   }
