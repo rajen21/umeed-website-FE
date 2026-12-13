@@ -2,7 +2,12 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { isDemoMode } from "../../lib/api";
 import { eventsApi } from "../../services/eventsApi";
-import { mediaApi } from "../../services/mediaApi";
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  IMAGE_UPLOAD_ACCEPT,
+  mediaApi,
+  validateMediaFile,
+} from "../../services/mediaApi";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -143,6 +148,19 @@ export default function EventsPage() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
+    if (file) {
+      try {
+        validateMediaFile(file, ALLOWED_IMAGE_MIME_TYPES);
+      } catch (err) {
+        toast({
+          title: "Invalid file",
+          description: (err as Error).message,
+          variant: "destructive",
+        });
+        e.target.value = "";
+        return;
+      }
+    }
     setSelectedFile(file);
     setFilePreview(file ? URL.createObjectURL(file) : "");
     if (file) {
@@ -336,7 +354,7 @@ export default function EventsPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="media-file">Cover image (optional)</Label>
-              <Input id="media-file" type="file" accept="image/*" onChange={handleFileChange} />
+              <Input id="media-file" type="file" accept={IMAGE_UPLOAD_ACCEPT} onChange={handleFileChange} />
               {filePreview ? (
                 <img src={filePreview} alt="Preview" className="w-24 h-24 rounded object-cover" />
               ) : mediaUrl ? (

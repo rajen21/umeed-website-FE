@@ -21,7 +21,7 @@ import { Plus, Trash2, Save, GripVertical, Upload } from "lucide-react";
 import { useToast } from "../../hooks/use-toast";
 import { useSiteContent } from "../../contexts/SiteContentContext";
 import type { FeatureCard, ImpactCard } from "../../lib/contentService";
-import { mediaApi } from "../../services/mediaApi";
+import { IMAGE_UPLOAD_ACCEPT, mediaApi } from "../../services/mediaApi";
 
 // Available icons for feature cards
 const availableIcons = [
@@ -349,7 +349,7 @@ export function ImpactCardsEditor() {
                                         <input
                                             id={`impact-img-${index}`}
                                             type="file"
-                                            accept="image/*"
+                                            accept={IMAGE_UPLOAD_ACCEPT}
                                             className="hidden"
                                             onChange={(e) => {
                                                 const file = e.target.files?.[0];

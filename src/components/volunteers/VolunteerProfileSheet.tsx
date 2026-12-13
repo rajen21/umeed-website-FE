@@ -11,7 +11,12 @@ import { Button } from "../../components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { volunteersApi } from "../../services/volunteersApi";
 import { attendanceApi } from "../../services/attendanceApi";
-import { mediaApi } from "../../services/mediaApi";
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  IMAGE_UPLOAD_ACCEPT,
+  mediaApi,
+  validateMediaFile,
+} from "../../services/mediaApi";
 import { toast } from "sonner";
 import { useAuth } from "../../contexts/AuthContext";
 import { ImageCropDialog } from "../../components/profile/ImageCropDialog";
@@ -57,6 +62,14 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
     if (!event.target.files || event.target.files.length === 0) return;
 
     const file = event.target.files[0];
+    event.target.value = '';
+    try {
+      validateMediaFile(file, ALLOWED_IMAGE_MIME_TYPES);
+    } catch (err) {
+      toast.error((err as Error).message);
+      return;
+    }
+
     const reader = new FileReader();
 
     reader.onload = () => {
@@ -65,7 +78,6 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
     };
 
     reader.readAsDataURL(file);
-    event.target.value = '';
   };
 
   const handleCropComplete = async (croppedImageBlob: Blob) => {
@@ -186,7 +198,7 @@ export function VolunteerProfileSheet({ volunteer, isOpen, onClose, onEdit }: Vo
                         <input
                           id="admin-avatar-upload"
                           type="file"
-                          accept="image/*"
+                          accept={IMAGE_UPLOAD_ACCEPT}
                           className="hidden"
                           onChange={handleAvatarUpload}
                           disabled={uploadingAvatar}

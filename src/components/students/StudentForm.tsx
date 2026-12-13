@@ -17,7 +17,13 @@ import {
     DialogTitle,
     DialogFooter,
 } from "../../components/ui/dialog";
-import { mediaApi } from "../../services/mediaApi";
+import {
+    ALLOWED_IMAGE_MIME_TYPES,
+    DOCUMENT_UPLOAD_ACCEPT,
+    IMAGE_UPLOAD_ACCEPT,
+    mediaApi,
+    validateMediaFile,
+} from "../../services/mediaApi";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { Loader2, Upload, Hash, FileText, Trash2 } from "lucide-react";
@@ -87,6 +93,7 @@ export function StudentForm({
             }
 
             const file = event.target.files[0];
+            validateMediaFile(file, ALLOWED_IMAGE_MIME_TYPES);
             const fileExt = file.name.split(".").pop();
             const filePath = `${Math.random()}.${fileExt}`;
 
@@ -95,8 +102,16 @@ export function StudentForm({
             setFormData((prev) => ({ ...prev, image_url: publicUrl }));
             toast.success("Image uploaded successfully!");
         } catch (error: any) {
-            // Graceful failure - image is optional
-            toast.warning("Image upload unavailable. You can continue without a photo.");
+            const message = error?.message || "";
+            if (
+                message.startsWith("File too large") ||
+                message.startsWith("Invalid file type")
+            ) {
+                toast.error(message);
+            } else {
+                // Graceful failure - image is optional
+                toast.warning("Image upload unavailable. You can continue without a photo.");
+            }
             console.warn("Upload error:", error);
         } finally {
             setUploading(false);
@@ -189,7 +204,7 @@ export function StudentForm({
                             <input
                                 id="picture-upload"
                                 type="file"
-                                accept="image/*"
+                                accept={IMAGE_UPLOAD_ACCEPT}
                                 className="hidden"
                                 onChange={handleUpload}
                                 disabled={uploading}
@@ -313,13 +328,14 @@ export function StudentForm({
                             <div className="border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center text-center hover:bg-muted/50 transition-colors cursor-pointer relative">
                                 <input
                                     type="file"
+                                    accept={DOCUMENT_UPLOAD_ACCEPT}
                                     className="absolute inset-0 opacity-0 cursor-pointer"
                                     onChange={handleDocumentUpload}
                                     disabled={uploading}
                                 />
                                 <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                                 <p className="text-sm font-medium">Click to upload documents (Optional)</p>
-                                <p className="text-xs text-muted-foreground">PDF, JPG, PNG (Max 5MB)</p>
+                                <p className="text-xs text-muted-foreground">PDF, JPG, PNG, GIF, WEBP (Max 10MB)</p>
                             </div>
 
                             <div className="space-y-2">
