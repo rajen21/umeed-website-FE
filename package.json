@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint:fix": "eslint . --fix",
     "prettify": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,html}\"",
+    "format:check": "prettier --check .",
     "prepare": "husky"
   },
   "dependencies": {
