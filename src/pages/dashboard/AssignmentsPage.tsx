@@ -1,37 +1,26 @@
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import {
-  Calendar,
-  GraduationCap,
-  Link2,
-  UserCheck,
-  Users,
-} from "lucide-react";
-import { sessionsApi } from "../../services/sessionsApi";
-import { studentsApi } from "../../services/studentsApi";
-import { volunteersApi } from "../../services/volunteersApi";
-import { attendanceApi } from "../../services/attendanceApi";
-import { useAuth } from "../../contexts/AuthContext";
-import { Card, CardContent } from "../../components/ui/card";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "../../components/ui/tabs";
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Calendar, GraduationCap, Link2, UserCheck, Users } from 'lucide-react';
+import { sessionsApi } from '../../services/sessionsApi';
+import { studentsApi } from '../../services/studentsApi';
+import { volunteersApi } from '../../services/volunteersApi';
+import { attendanceApi } from '../../services/attendanceApi';
+import { useAuth } from '../../contexts/AuthContext';
+import { Card, CardContent } from '../../components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import {
   SessionAssignmentsManager,
   type StudentWithId,
-} from "../../components/assignments/SessionAssignmentsManager";
-import { StudentAssignmentsView } from "../../components/assignments/StudentAssignmentsView";
+} from '../../components/assignments/SessionAssignmentsManager';
+import { StudentAssignmentsView } from '../../components/assignments/StudentAssignmentsView';
 
 export default function AssignmentsPage() {
   const { isAdmin } = useAuth();
-  const [activeTab, setActiveTab] = useState("session");
-  const [selectedSessionId, setSelectedSessionId] = useState("");
+  const [activeTab, setActiveTab] = useState('session');
+  const [selectedSessionId, setSelectedSessionId] = useState('');
 
   const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
-    queryKey: ["sessions-list"],
+    queryKey: ['sessions-list'],
     queryFn: () => sessionsApi.getAll(),
   });
 
@@ -42,49 +31,47 @@ export default function AssignmentsPage() {
   }, [sessions, selectedSessionId]);
 
   const { data: volunteers = [] } = useQuery({
-    queryKey: ["volunteers"],
+    queryKey: ['volunteers'],
     queryFn: () => volunteersApi.getAll(),
   });
 
   const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ["students"],
+    queryKey: ['students'],
     queryFn: () => studentsApi.getAll() as Promise<StudentWithId[]>,
   });
 
   const { data: sessionAssignments = [] } = useQuery({
-    queryKey: ["session-assignments", selectedSessionId],
+    queryKey: ['session-assignments', selectedSessionId],
     enabled: !!selectedSessionId,
     queryFn: () => attendanceApi.getAssignments(selectedSessionId),
   });
 
-  const activeStudentsCount = students.filter(
-    (s) => s.status === "active",
-  ).length;
+  const activeStudentsCount = students.filter((s) => s.status === 'active').length;
 
   const statCards = [
     {
-      label: "Total Sessions",
+      label: 'Total Sessions',
       value: sessions.length,
       icon: Calendar,
-      color: "text-blue-600 bg-blue-100 dark:bg-blue-900/20",
+      color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/20',
     },
     {
-      label: "Session Pairings",
+      label: 'Session Pairings',
       value: sessionAssignments.length,
       icon: Link2,
-      color: "text-indigo-600 bg-indigo-100 dark:bg-indigo-900/20",
+      color: 'text-indigo-600 bg-indigo-100 dark:bg-indigo-900/20',
     },
     {
-      label: "Volunteers",
+      label: 'Volunteers',
       value: volunteers.length,
       icon: Users,
-      color: "text-green-600 bg-green-100 dark:bg-green-900/20",
+      color: 'text-green-600 bg-green-100 dark:bg-green-900/20',
     },
     {
-      label: "Active Students",
+      label: 'Active Students',
       value: activeStudentsCount,
       icon: GraduationCap,
-      color: "text-amber-600 bg-amber-100 dark:bg-amber-900/20",
+      color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/20',
     },
   ];
 
@@ -102,15 +89,10 @@ export default function AssignmentsPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {statCards.map((stat, i) => (
-          <Card
-            key={i}
-            className="border-none shadow-sm bg-card/50 backdrop-blur-sm"
-          >
+          <Card key={i} className="border-none shadow-sm bg-card/50 backdrop-blur-sm">
             <CardContent className="p-6 flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  {stat.label}
-                </p>
+                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
                 <h3 className="text-2xl font-bold mt-1">{stat.value}</h3>
               </div>
               <div className={`p-3 rounded-xl ${stat.color}`}>
@@ -121,11 +103,7 @@ export default function AssignmentsPage() {
         ))}
       </div>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="w-full space-y-6"
-      >
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
         <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
           <TabsTrigger value="session" className="gap-2">
             <UserCheck className="w-4 h-4" />

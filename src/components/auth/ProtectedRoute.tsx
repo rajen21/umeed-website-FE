@@ -1,10 +1,10 @@
-import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
-import { Loader2 } from "lucide-react";
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { Loader2 } from 'lucide-react';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requiredRole?: "volunteer" | "admin" | "super_admin";
+  requiredRole?: 'volunteer' | 'admin' | 'super_admin';
 }
 
 export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
@@ -25,10 +25,10 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
 
   // Check role requirements
   if (requiredRole) {
-    if (requiredRole === "super_admin" && !isSuperAdmin) {
+    if (requiredRole === 'super_admin' && !isSuperAdmin) {
       return <Navigate to="/dashboard" replace />;
     }
-    if (requiredRole === "admin" && !isAdmin) {
+    if (requiredRole === 'admin' && !isAdmin) {
       return <Navigate to="/dashboard" replace />;
     }
   }

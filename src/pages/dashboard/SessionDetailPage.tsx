@@ -1,15 +1,15 @@
-import { useParams, Link } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { sessionsApi } from "../../services/sessionsApi";
-import { attendanceApi, type AttendanceRecord } from "../../services/attendanceApi";
-import apiClient from "../../lib/apiClient";
-import { useAuth } from "../../contexts/AuthContext";
-import { useToast } from "../../hooks/use-toast";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/badge";
-import { format } from "date-fns";
+import { useParams, Link } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { sessionsApi } from '../../services/sessionsApi';
+import { attendanceApi, type AttendanceRecord } from '../../services/attendanceApi';
+import apiClient from '../../lib/apiClient';
+import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../hooks/use-toast';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
+import { format } from 'date-fns';
 import {
   ArrowLeft,
   Calendar,
@@ -21,7 +21,7 @@ import {
   X,
   HelpCircle,
   Minus,
-} from "lucide-react";
+} from 'lucide-react';
 
 type SessionDetail = {
   id: string;
@@ -38,7 +38,7 @@ type SessionDetail = {
 
 type RsvpEntry = {
   volunteer_id: string;
-  status: "yes" | "no" | "maybe";
+  status: 'yes' | 'no' | 'maybe';
 };
 
 export default function SessionDetailPage() {
@@ -49,17 +49,16 @@ export default function SessionDetailPage() {
   const [submitting, setSubmitting] = useState<string | null>(null);
 
   const { data: session, isLoading: sessionLoading } = useQuery({
-    queryKey: ["session-detail", id],
+    queryKey: ['session-detail', id],
     enabled: !!id,
-    queryFn: async () =>
-      (await sessionsApi.getById(id!)) as unknown as SessionDetail,
+    queryFn: async () => (await sessionsApi.getById(id!)) as unknown as SessionDetail,
   });
 
   const { data: rsvps, isLoading: rsvpsLoading } = useQuery({
-    queryKey: ["session-rsvps", id],
+    queryKey: ['session-rsvps', id],
     enabled: !!id,
     queryFn: async () => {
-      const { data } = await apiClient.get<RsvpEntry[]>("/session_rsvps", {
+      const { data } = await apiClient.get<RsvpEntry[]>('/session_rsvps', {
         params: { session_id: id },
       });
       return data || [];
@@ -67,7 +66,7 @@ export default function SessionDetailPage() {
   });
 
   const { data: attendance } = useQuery({
-    queryKey: ["session-attendance", id],
+    queryKey: ['session-attendance', id],
     enabled: !!id,
     queryFn: async () => {
       const data = await attendanceApi.getVolunteerAttendance({
@@ -79,61 +78,60 @@ export default function SessionDetailPage() {
 
   const myRsvp = rsvps?.find((r) => r.volunteer_id === volunteerId)?.status ?? null;
   const myAttendance =
-    (attendance as AttendanceRecord[] | undefined)?.find(
-      (a) => a.volunteer_id === volunteerId,
-    )?.status ?? null;
+    (attendance as AttendanceRecord[] | undefined)?.find((a) => a.volunteer_id === volunteerId)
+      ?.status ?? null;
 
-  const goingCount = rsvps?.filter((r) => r.status === "yes").length || 0;
-  const maybeCount = rsvps?.filter((r) => r.status === "maybe").length || 0;
-  const notGoingCount = rsvps?.filter((r) => r.status === "no").length || 0;
+  const goingCount = rsvps?.filter((r) => r.status === 'yes').length || 0;
+  const maybeCount = rsvps?.filter((r) => r.status === 'maybe').length || 0;
+  const notGoingCount = rsvps?.filter((r) => r.status === 'no').length || 0;
 
-  const handleRsvp = async (status: "yes" | "no" | "maybe") => {
+  const handleRsvp = async (status: 'yes' | 'no' | 'maybe') => {
     if (!volunteerId || !id) return;
     setSubmitting(status);
     try {
-      await apiClient.post("/session_rsvps", {
+      await apiClient.post('/session_rsvps', {
         session_id: id,
         volunteer_id: volunteerId,
         status,
       });
       toast({
-        title: "RSVP updated",
+        title: 'RSVP updated',
         description: `You marked yourself as "${status}" for this session.`,
       });
-      queryClient.invalidateQueries({ queryKey: ["session-rsvps", id] });
-      queryClient.invalidateQueries({ queryKey: ["volunteer-dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ['session-rsvps', id] });
+      queryClient.invalidateQueries({ queryKey: ['volunteer-dashboard-stats'] });
     } catch {
       toast({
-        title: "Error",
-        description: "Failed to update RSVP. Please try again.",
-        variant: "destructive",
+        title: 'Error',
+        description: 'Failed to update RSVP. Please try again.',
+        variant: 'destructive',
       });
     } finally {
       setSubmitting(null);
     }
   };
 
-  const attendanceBadge = (status: AttendanceRecord["status"] | null) => {
+  const attendanceBadge = (status: AttendanceRecord['status'] | null) => {
     switch (status) {
-      case "present":
+      case 'present':
         return (
           <Badge className="bg-green-100 text-green-700 border-green-200 gap-1">
             <Check className="w-3 h-3" /> Present
           </Badge>
         );
-      case "absent":
+      case 'absent':
         return (
           <Badge className="bg-red-100 text-red-700 border-red-200 gap-1">
             <X className="w-3 h-3" /> Absent
           </Badge>
         );
-      case "late":
+      case 'late':
         return (
           <Badge className="bg-amber-100 text-amber-700 border-amber-200 gap-1">
             <Clock className="w-3 h-3" /> Late
           </Badge>
         );
-      case "excused":
+      case 'excused':
         return (
           <Badge className="bg-blue-100 text-blue-700 border-blue-200 gap-1">
             <HelpCircle className="w-3 h-3" /> Excused
@@ -149,11 +147,7 @@ export default function SessionDetailPage() {
   };
 
   if (sessionLoading) {
-    return (
-      <div className="p-8 text-center text-muted-foreground">
-        Loading session...
-      </div>
-    );
+    return <div className="p-8 text-center text-muted-foreground">Loading session...</div>;
   }
 
   if (!session) {
@@ -183,11 +177,9 @@ export default function SessionDetailPage() {
         <CardHeader>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <CardTitle className="text-2xl">
-                {session.title || "Session"}
-              </CardTitle>
+              <CardTitle className="text-2xl">{session.title || 'Session'}</CardTitle>
               <p className="text-muted-foreground mt-1 capitalize">
-                {session.status || "scheduled"}
+                {session.status || 'scheduled'}
               </p>
             </div>
             {attendanceBadge(myAttendance)}
@@ -197,28 +189,25 @@ export default function SessionDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex items-center gap-2 text-sm">
               <Calendar className="w-4 h-4 text-muted-foreground" />
-              <span>
-                {sessionDate ? format(new Date(sessionDate), "PPPP") : "-"}
-              </span>
+              <span>{sessionDate ? format(new Date(sessionDate), 'PPPP') : '-'}</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <Clock className="w-4 h-4 text-muted-foreground" />
               <span>
                 {session.start_time
-                  ? `${session.start_time}${session.end_time ? ` - ${session.end_time}` : ""}`
-                  : "TBD"}
+                  ? `${session.start_time}${session.end_time ? ` - ${session.end_time}` : ''}`
+                  : 'TBD'}
               </span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <MapPin className="w-4 h-4 text-muted-foreground" />
-              <span>{session.location || "TBD"}</span>
+              <span>{session.location || 'TBD'}</span>
             </div>
             {!!session.rsvp_enabled && (
               <div className="flex items-center gap-2 text-sm">
                 <Users className="w-4 h-4 text-muted-foreground" />
                 <span>
-                  {goingCount} going &middot; {maybeCount} maybe &middot;{" "}
-                  {notGoingCount} not going
+                  {goingCount} going &middot; {maybeCount} maybe &middot; {notGoingCount} not going
                 </span>
               </div>
             )}
@@ -236,26 +225,26 @@ export default function SessionDetailPage() {
               <p className="text-sm font-medium mb-3">Are you attending?</p>
               <div className="flex gap-2">
                 <Button
-                  variant={myRsvp === "yes" ? "default" : "outline"}
-                  className={`flex-1 ${myRsvp === "yes" ? "bg-green-600 hover:bg-green-700 text-white" : "hover:bg-green-50 text-green-700 border-green-200"}`}
+                  variant={myRsvp === 'yes' ? 'default' : 'outline'}
+                  className={`flex-1 ${myRsvp === 'yes' ? 'bg-green-600 hover:bg-green-700 text-white' : 'hover:bg-green-50 text-green-700 border-green-200'}`}
                   disabled={!volunteerId || submitting !== null || rsvpsLoading}
-                  onClick={() => handleRsvp("yes")}
+                  onClick={() => handleRsvp('yes')}
                 >
                   Yes
                 </Button>
                 <Button
-                  variant={myRsvp === "maybe" ? "default" : "outline"}
-                  className={`flex-1 ${myRsvp === "maybe" ? "bg-amber-500 hover:bg-amber-600 text-white" : "hover:bg-amber-50 text-amber-700 border-amber-200"}`}
+                  variant={myRsvp === 'maybe' ? 'default' : 'outline'}
+                  className={`flex-1 ${myRsvp === 'maybe' ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'hover:bg-amber-50 text-amber-700 border-amber-200'}`}
                   disabled={!volunteerId || submitting !== null || rsvpsLoading}
-                  onClick={() => handleRsvp("maybe")}
+                  onClick={() => handleRsvp('maybe')}
                 >
                   Maybe
                 </Button>
                 <Button
-                  variant={myRsvp === "no" ? "default" : "outline"}
-                  className={`flex-1 ${myRsvp === "no" ? "bg-destructive hover:bg-destructive/90 text-white" : "hover:bg-red-50 text-red-700 border-red-200"}`}
+                  variant={myRsvp === 'no' ? 'default' : 'outline'}
+                  className={`flex-1 ${myRsvp === 'no' ? 'bg-destructive hover:bg-destructive/90 text-white' : 'hover:bg-red-50 text-red-700 border-red-200'}`}
                   disabled={!volunteerId || submitting !== null || rsvpsLoading}
-                  onClick={() => handleRsvp("no")}
+                  onClick={() => handleRsvp('no')}
                 >
                   No
                 </Button>

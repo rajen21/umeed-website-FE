@@ -18,9 +18,7 @@ export interface AuthSession {
 
 export const authApi = {
   login: (email: string, password: string) =>
-    apiClient
-      .post<AuthSession>('/auth/login', { email, password })
-      .then((r) => r.data),
+    apiClient.post<AuthSession>('/auth/login', { email, password }).then((r) => r.data),
 
   register: (email: string, password: string, fullName: string) =>
     apiClient

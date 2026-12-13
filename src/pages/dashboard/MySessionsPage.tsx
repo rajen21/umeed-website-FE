@@ -1,15 +1,22 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { sessionsApi } from "../../services/sessionsApi";
-import { attendanceApi } from "../../services/attendanceApi";
-import { useAuth } from "../../contexts/AuthContext";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { format } from "date-fns";
-import { Input } from "../../components/ui/input";
-import { Badge } from "../../components/ui/badge";
-import { Check, X, Clock, HelpCircle, Minus } from "lucide-react";
+import { useQuery } from '@tanstack/react-query';
+import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { sessionsApi } from '../../services/sessionsApi';
+import { attendanceApi } from '../../services/attendanceApi';
+import { useAuth } from '../../contexts/AuthContext';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import { format } from 'date-fns';
+import { Input } from '../../components/ui/input';
+import { Badge } from '../../components/ui/badge';
+import { Check, X, Clock, HelpCircle, Minus } from 'lucide-react';
 
 type Session = {
   id: string;
@@ -20,28 +27,28 @@ type Session = {
 
 type AttendanceRecord = {
   session_id: string;
-  status: "present" | "absent" | "late" | "excused";
+  status: 'present' | 'absent' | 'late' | 'excused';
 };
 
 export default function MySessionsPage() {
   const { volunteerId } = useAuth();
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
   // Fetch all sessions
   const { data: sessions, isLoading: sessionsLoading } = useQuery({
-    queryKey: ["all-sessions"],
+    queryKey: ['all-sessions'],
     queryFn: async () => {
       const data = await sessionsApi.getAll();
-      return (data as Session[]).sort((a, b) =>
-        new Date(b.session_date).getTime() - new Date(a.session_date).getTime()
+      return (data as Session[]).sort(
+        (a, b) => new Date(b.session_date).getTime() - new Date(a.session_date).getTime(),
       );
     },
   });
 
   // Fetch volunteer's attendance records
   const { data: myAttendance, isLoading: attendanceLoading } = useQuery({
-    queryKey: ["my-volunteer-attendance", volunteerId],
+    queryKey: ['my-volunteer-attendance', volunteerId],
     enabled: !!volunteerId,
     queryFn: async () => {
       const data = await attendanceApi.getVolunteerAttendance({ volunteer_id: volunteerId! });
@@ -51,7 +58,7 @@ export default function MySessionsPage() {
 
   // Create a map of session_id -> status
   const attendanceMap = useMemo(() => {
-    const map: Record<string, AttendanceRecord["status"]> = {};
+    const map: Record<string, AttendanceRecord['status']> = {};
     myAttendance?.forEach((record) => {
       map[record.session_id] = record.status;
     });
@@ -66,33 +73,33 @@ export default function MySessionsPage() {
       (session) =>
         session.session_date.toLowerCase().includes(q) ||
         session.location?.toLowerCase().includes(q) ||
-        session.notes?.toLowerCase().includes(q)
+        session.notes?.toLowerCase().includes(q),
     );
   }, [sessions, search]);
 
   const isLoading = sessionsLoading || attendanceLoading;
 
-  const getStatusBadge = (status: AttendanceRecord["status"] | undefined) => {
+  const getStatusBadge = (status: AttendanceRecord['status'] | undefined) => {
     switch (status) {
-      case "present":
+      case 'present':
         return (
           <Badge className="bg-green-100 text-green-700 border-green-200 gap-1">
             <Check className="w-3 h-3" /> Present
           </Badge>
         );
-      case "absent":
+      case 'absent':
         return (
           <Badge className="bg-red-100 text-red-700 border-red-200 gap-1">
             <X className="w-3 h-3" /> Absent
           </Badge>
         );
-      case "late":
+      case 'late':
         return (
           <Badge className="bg-amber-100 text-amber-700 border-amber-200 gap-1">
             <Clock className="w-3 h-3" /> Late
           </Badge>
         );
-      case "excused":
+      case 'excused':
         return (
           <Badge className="bg-blue-100 text-blue-700 border-blue-200 gap-1">
             <HelpCircle className="w-3 h-3" /> Excused
@@ -153,12 +160,12 @@ export default function MySessionsPage() {
                         onClick={() => navigate(`/dashboard/my-sessions/${session.id}`)}
                       >
                         <TableCell className="font-medium">
-                          {format(new Date(session.session_date), "PPP")}
+                          {format(new Date(session.session_date), 'PPP')}
                         </TableCell>
-                        <TableCell>{session.location || "-"}</TableCell>
+                        <TableCell>{session.location || '-'}</TableCell>
                         <TableCell>{getStatusBadge(attendanceMap[session.id])}</TableCell>
                         <TableCell className="hidden md:table-cell max-w-xs truncate">
-                          {session.notes || "-"}
+                          {session.notes || '-'}
                         </TableCell>
                       </TableRow>
                     ))

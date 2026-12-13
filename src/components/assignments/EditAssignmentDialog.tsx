@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import type {
   SessionAssignment,
   UpdateSessionAssignmentPayload,
-} from "../../services/attendanceApi";
-import type { Volunteer } from "../../types/volunteer";
-import { Button } from "../ui/button";
+} from '../../services/attendanceApi';
+import type { Volunteer } from '../../types/volunteer';
+import { Button } from '../ui/button';
 import {
   Dialog,
   DialogContent,
@@ -13,18 +13,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import { Textarea } from "../ui/textarea";
-import { ASSIGNMENT_STATUS_OPTIONS } from "./AssignmentCells";
+} from '../ui/dialog';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Textarea } from '../ui/textarea';
+import { ASSIGNMENT_STATUS_OPTIONS } from './AssignmentCells';
 
 interface EditAssignmentDialogProps {
   assignment: SessionAssignment | null;
@@ -44,19 +38,19 @@ export function EditAssignmentDialog({
   onOpenChange,
   onSave,
 }: EditAssignmentDialogProps) {
-  const [volunteerId, setVolunteerId] = useState("");
-  const [subject, setSubject] = useState("");
-  const [topic, setTopic] = useState("");
-  const [status, setStatus] = useState("assigned");
-  const [notes, setNotes] = useState("");
+  const [volunteerId, setVolunteerId] = useState('');
+  const [subject, setSubject] = useState('');
+  const [topic, setTopic] = useState('');
+  const [status, setStatus] = useState('assigned');
+  const [notes, setNotes] = useState('');
 
   useEffect(() => {
     if (!assignment) return;
     setVolunteerId(assignment.volunteer_id);
-    setSubject(assignment.subject || "");
-    setTopic(assignment.topic || "");
-    setStatus(assignment.status || "assigned");
-    setNotes(assignment.notes || "");
+    setSubject(assignment.subject || '');
+    setTopic(assignment.topic || '');
+    setStatus(assignment.status || 'assigned');
+    setNotes(assignment.notes || '');
   }, [assignment]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -77,7 +71,7 @@ export function EditAssignmentDialog({
         <DialogHeader>
           <DialogTitle>Edit Assignment</DialogTitle>
           <DialogDescription>
-            Update mentor and study details for{" "}
+            Update mentor and study details for{' '}
             <span className="font-medium text-foreground">{studentName}</span>.
           </DialogDescription>
         </DialogHeader>
@@ -93,9 +87,7 @@ export function EditAssignmentDialog({
                 {volunteers.map((volunteer) => (
                   <SelectItem key={volunteer.id} value={volunteer.id}>
                     {volunteer.name || volunteer.full_name}
-                    {volunteer.volunteer_id
-                      ? ` (${volunteer.volunteer_id})`
-                      : ""}
+                    {volunteer.volunteer_id ? ` (${volunteer.volunteer_id})` : ''}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -169,7 +161,7 @@ export function EditAssignmentDialog({
                   Saving...
                 </>
               ) : (
-                "Save Changes"
+                'Save Changes'
               )}
             </Button>
           </DialogFooter>

@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Calendar as CalendarIcon,
   Loader2,
@@ -8,23 +8,23 @@ import {
   Trash2,
   UserPlus,
   Users,
-} from "lucide-react";
+} from 'lucide-react';
 import {
   attendanceApi,
   createAssignmentsForVolunteer,
   type SessionAssignment,
   type UpdateSessionAssignmentPayload,
-} from "../../services/attendanceApi";
-import { useToast } from "../../hooks/use-toast";
-import { sortByName } from "../../lib/utils";
-import type { Session } from "../../types/session";
-import type { Student } from "../../types/student";
-import type { Volunteer } from "../../types/volunteer";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Checkbox } from "../ui/checkbox";
+} from '../../services/attendanceApi';
+import { useToast } from '../../hooks/use-toast';
+import { sortByName } from '../../lib/utils';
+import type { Session } from '../../types/session';
+import type { Student } from '../../types/student';
+import type { Volunteer } from '../../types/volunteer';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Checkbox } from '../ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -32,26 +32,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
-import { ScrollArea } from "../ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
-import { Textarea } from "../ui/textarea";
+} from '../ui/dialog';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { ScrollArea } from '../ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
+import { Textarea } from '../ui/textarea';
 import {
   ASSIGNMENT_STATUS_OPTIONS,
   AssignmentDetailsCell,
@@ -60,9 +47,9 @@ import {
   formatSessionOptionLabel,
   resolveVolunteerName,
   VolunteerAssignmentCell,
-} from "./AssignmentCells";
-import { DeleteAssignmentDialog } from "./DeleteAssignmentDialog";
-import { EditAssignmentDialog } from "./EditAssignmentDialog";
+} from './AssignmentCells';
+import { DeleteAssignmentDialog } from './DeleteAssignmentDialog';
+import { EditAssignmentDialog } from './EditAssignmentDialog';
 
 export type StudentWithId = Student & { id: string; image_url?: string };
 
@@ -89,29 +76,27 @@ export function SessionAssignmentsManager({
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [formSessionId, setFormSessionId] = useState("");
-  const [formVolunteerId, setFormVolunteerId] = useState("");
+  const [formSessionId, setFormSessionId] = useState('');
+  const [formVolunteerId, setFormVolunteerId] = useState('');
   const [formStudentIds, setFormStudentIds] = useState<string[]>([]);
-  const [formSubject, setFormSubject] = useState("");
-  const [formTopic, setFormTopic] = useState("");
-  const [formStatus, setFormStatus] = useState("assigned");
-  const [formNotes, setFormNotes] = useState("");
-  const [studentSearch, setStudentSearch] = useState("");
-  const [assignmentToEdit, setAssignmentToEdit] =
-    useState<SessionAssignment | null>(null);
-  const [assignmentToDelete, setAssignmentToDelete] =
-    useState<SessionAssignment | null>(null);
+  const [formSubject, setFormSubject] = useState('');
+  const [formTopic, setFormTopic] = useState('');
+  const [formStatus, setFormStatus] = useState('assigned');
+  const [formNotes, setFormNotes] = useState('');
+  const [studentSearch, setStudentSearch] = useState('');
+  const [assignmentToEdit, setAssignmentToEdit] = useState<SessionAssignment | null>(null);
+  const [assignmentToDelete, setAssignmentToDelete] = useState<SessionAssignment | null>(null);
 
   const { data: assignments = [], isLoading: assignmentsLoading } = useQuery({
-    queryKey: ["session-assignments", selectedSessionId],
+    queryKey: ['session-assignments', selectedSessionId],
     enabled: !!selectedSessionId,
     queryFn: () => attendanceApi.getAssignments(selectedSessionId),
   });
 
   const { data: modalSessionAssignments = [] } = useQuery({
-    queryKey: ["session-assignments", formSessionId],
+    queryKey: ['session-assignments', formSessionId],
     enabled: isCreateOpen && !!formSessionId,
     queryFn: () => attendanceApi.getAssignments(formSessionId),
   });
@@ -135,16 +120,13 @@ export function SessionAssignmentsManager({
   const sortedVolunteers = useMemo(
     () =>
       sortByName(
-        volunteers.filter((v) => v.status !== "rejected"),
+        volunteers.filter((v) => v.status !== 'rejected'),
         (v) => v.name || v.full_name,
       ),
     [volunteers],
   );
 
-  const sortedStudents = useMemo(
-    () => sortByName(students, (s) => s.full_name),
-    [students],
-  );
+  const sortedStudents = useMemo(() => sortByName(students, (s) => s.full_name), [students]);
 
   const alreadyAssignedStudentIds = useMemo(() => {
     const ids = new Set<string>();
@@ -167,25 +149,19 @@ export function SessionAssignmentsManager({
 
   const availableFilteredStudentIds = useMemo(
     () =>
-      filteredModalStudents
-        .filter((s) => !alreadyAssignedStudentIds.has(s.id))
-        .map((s) => s.id),
+      filteredModalStudents.filter((s) => !alreadyAssignedStudentIds.has(s.id)).map((s) => s.id),
     [filteredModalStudents, alreadyAssignedStudentIds],
   );
 
   const handleModalVolunteerChange = (volunteerId: string) => {
     setFormVolunteerId(volunteerId);
-    setFormStudentIds((prev) =>
-      prev.filter((id) => !alreadyAssignedStudentIds.has(id)),
-    );
+    setFormStudentIds((prev) => prev.filter((id) => !alreadyAssignedStudentIds.has(id)));
   };
 
   const toggleStudentSelection = (studentId: string) => {
     if (alreadyAssignedStudentIds.has(studentId)) return;
     setFormStudentIds((prev) =>
-      prev.includes(studentId)
-        ? prev.filter((id) => id !== studentId)
-        : [...prev, studentId],
+      prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId],
     );
   };
 
@@ -203,7 +179,7 @@ export function SessionAssignmentsManager({
   const getStudentName = (assignment: SessionAssignment) =>
     studentMap[assignment.student_id]?.full_name ||
     assignment.student?.full_name ||
-    "Unknown Student";
+    'Unknown Student';
 
   const filteredAssignments = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -211,13 +187,10 @@ export function SessionAssignmentsManager({
       ? assignments.filter((item) => {
           const volName = getVolunteerName(item).toLowerCase();
           const stuName = getStudentName(item).toLowerCase();
-          const subject = (item.subject || "").toLowerCase();
-          const topic = (item.topic || "").toLowerCase();
+          const subject = (item.subject || '').toLowerCase();
+          const topic = (item.topic || '').toLowerCase();
           return (
-            volName.includes(q) ||
-            stuName.includes(q) ||
-            subject.includes(q) ||
-            topic.includes(q)
+            volName.includes(q) || stuName.includes(q) || subject.includes(q) || topic.includes(q)
           );
         })
       : assignments;
@@ -227,47 +200,38 @@ export function SessionAssignmentsManager({
   const createMutation = useMutation({
     mutationFn: async () => {
       if (!formSessionId || !formVolunteerId || !formStudentIds.length) {
-        throw new Error(
-          "Please select a session, a volunteer, and at least one student.",
-        );
+        throw new Error('Please select a session, a volunteer, and at least one student.');
       }
-      return createAssignmentsForVolunteer(
-        formSessionId,
-        formVolunteerId,
-        formStudentIds,
-        {
-          subject: formSubject.trim() || undefined,
-          topic: formTopic.trim() || undefined,
-          notes: formNotes.trim() || undefined,
-          status: formStatus || "assigned",
-        },
-      );
+      return createAssignmentsForVolunteer(formSessionId, formVolunteerId, formStudentIds, {
+        subject: formSubject.trim() || undefined,
+        topic: formTopic.trim() || undefined,
+        notes: formNotes.trim() || undefined,
+        status: formStatus || 'assigned',
+      });
     },
     onSuccess: ({ created, skipped, failed }) => {
       queryClient.invalidateQueries({
-        queryKey: ["session-assignments", formSessionId],
+        queryKey: ['session-assignments', formSessionId],
       });
-      queryClient.invalidateQueries({ queryKey: ["student-assignments"] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignments'] });
       queryClient.invalidateQueries({
-        queryKey: ["student-attendance-history"],
+        queryKey: ['student-attendance-history'],
       });
       if (created > 0) {
-        queryClient.invalidateQueries({ queryKey: ["existing-attendance"] });
-        queryClient.invalidateQueries({ queryKey: ["attendance-page-stats"] });
-        queryClient.invalidateQueries({ queryKey: ["session-attendance"] });
-        queryClient.invalidateQueries({ queryKey: ["my-volunteer-attendance"] });
-        queryClient.invalidateQueries({ queryKey: ["volunteers"] });
+        queryClient.invalidateQueries({ queryKey: ['existing-attendance'] });
+        queryClient.invalidateQueries({ queryKey: ['attendance-page-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['session-attendance'] });
+        queryClient.invalidateQueries({ queryKey: ['my-volunteer-attendance'] });
+        queryClient.invalidateQueries({ queryKey: ['volunteers'] });
         queryClient.invalidateQueries({
-          queryKey: ["volunteer-dashboard-stats"],
+          queryKey: ['volunteer-dashboard-stats'],
         });
       }
 
       const details: string[] = [];
       if (created > 0) {
-        details.push(
-          `Assigned ${created} student${created === 1 ? "" : "s"}`,
-        );
-        details.push("Attendance marked present");
+        details.push(`Assigned ${created} student${created === 1 ? '' : 's'}`);
+        details.push('Attendance marked present');
       }
       if (skipped > 0) {
         details.push(`${skipped} already assigned`);
@@ -279,58 +243,53 @@ export function SessionAssignmentsManager({
       toast({
         title:
           failed > 0
-            ? "Assignments partially created"
+            ? 'Assignments partially created'
             : created > 0
-              ? "Assignments created"
-              : "No new assignments created",
-        description: details.join(" • "),
-        variant: failed > 0 ? "destructive" : "default",
+              ? 'Assignments created'
+              : 'No new assignments created',
+        description: details.join(' • '),
+        variant: failed > 0 ? 'destructive' : 'default',
       });
 
       if (failed === 0) {
         setIsCreateOpen(false);
-        setFormVolunteerId("");
+        setFormVolunteerId('');
         setFormStudentIds([]);
-        setFormSubject("");
-        setFormTopic("");
-        setFormStatus("assigned");
-        setFormNotes("");
-        setStudentSearch("");
+        setFormSubject('');
+        setFormTopic('');
+        setFormStatus('assigned');
+        setFormNotes('');
+        setStudentSearch('');
       }
     },
     onError: (error) => {
       toast({
-        title: "Failed to assign volunteer",
+        title: 'Failed to assign volunteer',
         description: (error as Error).message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({
-      id,
-      payload,
-    }: {
-      id: string;
-      payload: UpdateSessionAssignmentPayload;
-    }) => attendanceApi.updateAssignment(id, payload),
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateSessionAssignmentPayload }) =>
+      attendanceApi.updateAssignment(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["session-assignments", selectedSessionId],
+        queryKey: ['session-assignments', selectedSessionId],
       });
-      queryClient.invalidateQueries({ queryKey: ["student-assignments"] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignments'] });
       queryClient.invalidateQueries({
-        queryKey: ["student-attendance-history"],
+        queryKey: ['student-attendance-history'],
       });
-      toast({ title: "Assignment updated" });
+      toast({ title: 'Assignment updated' });
       setAssignmentToEdit(null);
     },
     onError: (error) => {
       toast({
-        title: "Failed to update assignment",
+        title: 'Failed to update assignment',
         description: (error as Error).message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     },
   });
@@ -339,33 +298,33 @@ export function SessionAssignmentsManager({
     mutationFn: (id: string) => attendanceApi.deleteAssignment(id),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["session-assignments", selectedSessionId],
+        queryKey: ['session-assignments', selectedSessionId],
       });
-      queryClient.invalidateQueries({ queryKey: ["student-assignments"] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignments'] });
       queryClient.invalidateQueries({
-        queryKey: ["student-attendance-history"],
+        queryKey: ['student-attendance-history'],
       });
-      toast({ title: "Assignment removed" });
+      toast({ title: 'Assignment removed' });
       setAssignmentToDelete(null);
     },
     onError: (error) => {
       toast({
-        title: "Failed to remove assignment",
+        title: 'Failed to remove assignment',
         description: (error as Error).message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     },
   });
 
   const openCreateModal = () => {
     setFormSessionId(selectedSessionId);
-    setFormVolunteerId("");
+    setFormVolunteerId('');
     setFormStudentIds([]);
-    setFormSubject("");
-    setFormTopic("");
-    setFormStatus("assigned");
-    setFormNotes("");
-    setStudentSearch("");
+    setFormSubject('');
+    setFormTopic('');
+    setFormStatus('assigned');
+    setFormNotes('');
+    setStudentSearch('');
     setIsCreateOpen(true);
   };
 
@@ -393,9 +352,7 @@ export function SessionAssignmentsManager({
             >
               <SelectTrigger className="w-full md:w-[320px] bg-background">
                 <SelectValue
-                  placeholder={
-                    sessionsLoading ? "Loading sessions..." : "Select a session"
-                  }
+                  placeholder={sessionsLoading ? 'Loading sessions...' : 'Select a session'}
                 />
               </SelectTrigger>
               <SelectContent>
@@ -450,16 +407,10 @@ export function SessionAssignmentsManager({
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Volunteer</TableHead>
                     <TableHead>Assigned Student</TableHead>
-                    <TableHead className="hidden lg:table-cell">
-                      Subject &amp; Topic
-                    </TableHead>
+                    <TableHead className="hidden lg:table-cell">Subject &amp; Topic</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="hidden md:table-cell">
-                      Assigned On
-                    </TableHead>
-                    {isAdmin && (
-                      <TableHead className="text-right">Actions</TableHead>
-                    )}
+                    <TableHead className="hidden md:table-cell">Assigned On</TableHead>
+                    {isAdmin && <TableHead className="text-right">Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -489,15 +440,13 @@ export function SessionAssignmentsManager({
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Users className="w-8 h-8 opacity-40" />
-                          <p className="font-medium text-foreground">
-                            No assignments found
-                          </p>
+                          <p className="font-medium text-foreground">No assignments found</p>
                           <p className="text-xs">
                             {searchTerm
-                              ? "Try adjusting your search query."
+                              ? 'Try adjusting your search query.'
                               : isAdmin
                                 ? 'Click "Assign Volunteer" to pair a volunteer with a student for this session.'
-                                : "No volunteers have been assigned to students for this session yet."}
+                                : 'No volunteers have been assigned to students for this session yet.'}
                           </p>
                         </div>
                       </TableCell>
@@ -515,17 +464,14 @@ export function SessionAssignmentsManager({
                           className="hover:bg-muted/30 transition-colors"
                         >
                           <TableCell>
-                            <VolunteerAssignmentCell
-                              name={volunteerName}
-                              volunteer={volunteer}
-                            />
+                            <VolunteerAssignmentCell name={volunteerName} volunteer={volunteer} />
                           </TableCell>
 
                           <TableCell>
                             <div className="flex items-center gap-3">
                               <Avatar className="h-9 w-9 border">
                                 <AvatarImage
-                                  src={student?.image_url || ""}
+                                  src={student?.image_url || ''}
                                   alt={studentName}
                                   className="object-cover"
                                 />
@@ -534,20 +480,15 @@ export function SessionAssignmentsManager({
                                 </AvatarFallback>
                               </Avatar>
                               <div>
-                                <p className="font-medium text-sm">
-                                  {studentName}
-                                </p>
-                                {(student?.roll_number ||
-                                  student?.class_grade) && (
+                                <p className="font-medium text-sm">{studentName}</p>
+                                {(student?.roll_number || student?.class_grade) && (
                                   <p className="text-xs text-muted-foreground">
                                     {[
                                       student.roll_number,
-                                      student.class_grade
-                                        ? `Class ${student.class_grade}`
-                                        : null,
+                                      student.class_grade ? `Class ${student.class_grade}` : null,
                                     ]
                                       .filter(Boolean)
-                                      .join(" • ")}
+                                      .join(' • ')}
                                   </p>
                                 )}
                               </div>
@@ -582,9 +523,7 @@ export function SessionAssignmentsManager({
                                   size="icon"
                                   className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                   title="Remove Assignment"
-                                  onClick={() =>
-                                    setAssignmentToDelete(assignment)
-                                  }
+                                  onClick={() => setAssignmentToDelete(assignment)}
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </Button>
@@ -608,8 +547,7 @@ export function SessionAssignmentsManager({
           <DialogHeader>
             <DialogTitle>Assign Volunteer to Students</DialogTitle>
             <DialogDescription>
-              Pair one volunteer mentor with one or more students for a learning
-              session.
+              Pair one volunteer mentor with one or more students for a learning session.
             </DialogDescription>
           </DialogHeader>
 
@@ -638,10 +576,7 @@ export function SessionAssignmentsManager({
 
             <div className="space-y-2">
               <Label htmlFor="assignment-volunteer">Volunteer *</Label>
-              <Select
-                value={formVolunteerId}
-                onValueChange={handleModalVolunteerChange}
-              >
+              <Select value={formVolunteerId} onValueChange={handleModalVolunteerChange}>
                 <SelectTrigger id="assignment-volunteer">
                   <SelectValue placeholder="Select a volunteer" />
                 </SelectTrigger>
@@ -649,9 +584,7 @@ export function SessionAssignmentsManager({
                   {sortedVolunteers.map((volunteer) => (
                     <SelectItem key={volunteer.id} value={volunteer.id}>
                       {volunteer.name || volunteer.full_name}
-                      {volunteer.volunteer_id
-                        ? ` (${volunteer.volunteer_id})`
-                        : ""}
+                      {volunteer.volunteer_id ? ` (${volunteer.volunteer_id})` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -708,8 +641,7 @@ export function SessionAssignmentsManager({
                 ) : (
                   <div className="space-y-1">
                     {filteredModalStudents.map((student) => {
-                      const isAlreadyAssigned =
-                        alreadyAssignedStudentIds.has(student.id);
+                      const isAlreadyAssigned = alreadyAssignedStudentIds.has(student.id);
                       const isChecked = formStudentIds.includes(student.id);
 
                       return (
@@ -717,44 +649,35 @@ export function SessionAssignmentsManager({
                           key={student.id}
                           className={`flex items-center justify-between gap-3 rounded-md px-2.5 py-2 text-sm transition-colors ${
                             isAlreadyAssigned
-                              ? "opacity-60 cursor-not-allowed bg-muted/30"
+                              ? 'opacity-60 cursor-not-allowed bg-muted/30'
                               : isChecked
-                                ? "bg-primary/10 cursor-pointer"
-                                : "hover:bg-muted/50 cursor-pointer"
+                                ? 'bg-primary/10 cursor-pointer'
+                                : 'hover:bg-muted/50 cursor-pointer'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <Checkbox
                               checked={isChecked || isAlreadyAssigned}
                               disabled={isAlreadyAssigned}
-                              onCheckedChange={() =>
-                                toggleStudentSelection(student.id)
-                              }
+                              onCheckedChange={() => toggleStudentSelection(student.id)}
                             />
                             <div className="min-w-0">
-                              <p className="font-medium truncate">
-                                {student.full_name}
-                              </p>
+                              <p className="font-medium truncate">{student.full_name}</p>
                               {(student.roll_number || student.class_grade) && (
                                 <p className="text-xs text-muted-foreground truncate">
                                   {[
                                     student.roll_number,
-                                    student.class_grade
-                                      ? `Class ${student.class_grade}`
-                                      : null,
+                                    student.class_grade ? `Class ${student.class_grade}` : null,
                                   ]
                                     .filter(Boolean)
-                                    .join(" • ")}
+                                    .join(' • ')}
                                 </p>
                               )}
                             </div>
                           </div>
 
                           {isAlreadyAssigned && (
-                            <Badge
-                              variant="outline"
-                              className="text-[10px] shrink-0"
-                            >
+                            <Badge variant="outline" className="text-[10px] shrink-0">
                               Already assigned
                             </Badge>
                           )}
@@ -843,7 +766,7 @@ export function SessionAssignmentsManager({
                 ) : formStudentIds.length > 1 ? (
                   `Assign ${formStudentIds.length} Students`
                 ) : (
-                  "Create Assignment"
+                  'Create Assignment'
                 )}
               </Button>
             </DialogFooter>
@@ -854,9 +777,7 @@ export function SessionAssignmentsManager({
       {/* Edit Assignment Dialog */}
       <EditAssignmentDialog
         assignment={assignmentToEdit}
-        studentName={
-          assignmentToEdit ? getStudentName(assignmentToEdit) : "this student"
-        }
+        studentName={assignmentToEdit ? getStudentName(assignmentToEdit) : 'this student'}
         volunteers={sortedVolunteers}
         isSaving={updateMutation.isPending}
         onOpenChange={(open) => {
@@ -871,12 +792,8 @@ export function SessionAssignmentsManager({
         onOpenChange={(open) => {
           if (!open) setAssignmentToDelete(null);
         }}
-        volunteerName={
-          assignmentToDelete ? getVolunteerName(assignmentToDelete) : ""
-        }
-        studentName={
-          assignmentToDelete ? getStudentName(assignmentToDelete) : ""
-        }
+        volunteerName={assignmentToDelete ? getVolunteerName(assignmentToDelete) : ''}
+        studentName={assignmentToDelete ? getStudentName(assignmentToDelete) : ''}
         isDeleting={deleteMutation.isPending}
         onConfirm={() => {
           if (assignmentToDelete) {

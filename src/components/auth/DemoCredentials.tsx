@@ -1,15 +1,20 @@
-import { useState } from "react";
-import { Copy, Check, ChevronDown, ChevronUp } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from 'react';
+import { Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface DemoCredentialsProps {
   onSelect: (email: string, password: string) => void;
 }
 
 const demoAccounts = [
-  { role: "Super Admin", email: "preet@umeed.org", password: "admin2026", color: "bg-primary" },
-  { role: "Admin", email: "admin@umeed.org", password: "admin2026", color: "bg-accent" },
-  { role: "Volunteer", email: "volunteer@umeed.org", password: "volunteer2026", color: "bg-umeed-sage" },
+  { role: 'Super Admin', email: 'preet@umeed.org', password: 'admin2026', color: 'bg-primary' },
+  { role: 'Admin', email: 'admin@umeed.org', password: 'admin2026', color: 'bg-accent' },
+  {
+    role: 'Volunteer',
+    email: 'volunteer@umeed.org',
+    password: 'volunteer2026',
+    color: 'bg-umeed-sage',
+  },
 ];
 
 export function DemoCredentials({ onSelect }: DemoCredentialsProps) {
@@ -36,7 +41,7 @@ export function DemoCredentials({ onSelect }: DemoCredentialsProps) {
         {expanded && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
+            animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="overflow-hidden"

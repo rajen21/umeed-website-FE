@@ -10,10 +10,7 @@ export function compareNames(a: string, b: string): number {
   return a.localeCompare(b, undefined, { sensitivity: 'base' });
 }
 
-export function sortByName<T>(
-  items: T[],
-  getName: (item: T) => string | undefined | null,
-): T[] {
+export function sortByName<T>(items: T[], getName: (item: T) => string | undefined | null): T[] {
   return [...items].sort((a, b) =>
     compareNames((getName(a) ?? '').trim(), (getName(b) ?? '').trim()),
   );
@@ -38,8 +35,5 @@ export async function runInBatches<T>(
 export function isAxiosNetworkError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
   const err = error as { code?: string; message?: string; response?: unknown };
-  return (
-    !err.response &&
-    (err.code === 'ERR_NETWORK' || err.message === 'Network Error')
-  );
+  return !err.response && (err.code === 'ERR_NETWORK' || err.message === 'Network Error');
 }

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from 'framer-motion';
 import {
   GraduationCap,
   Users,
@@ -9,47 +9,68 @@ import {
   Clock,
   Megaphone,
   UserPlus,
-  MapPin
-} from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../../components/ui/card";
-import { Badge } from "../../components/ui/badge";
-import { useStats, useAttendanceStats } from "../../hooks/useStats";
-import { Link } from "react-router-dom";
-import { format, isValid } from "date-fns";
-import { useState } from "react";
-import { SessionRSVPDetailSheet } from "./SessionRSVPDetailSheet";
+  MapPin,
+} from 'lucide-react';
+import { Button } from '../../components/ui/button';
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  Cell, Pie, PieChart as RePieChart, Legend
-} from "recharts";
-import { sessionsApi } from "../../services/sessionsApi";
-import { volunteersApi } from "../../services/volunteersApi";
-import { useQuery } from "@tanstack/react-query";
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '../../components/ui/card';
+import { Badge } from '../../components/ui/badge';
+import { useStats, useAttendanceStats } from '../../hooks/useStats';
+import { Link } from 'react-router-dom';
+import { format, isValid } from 'date-fns';
+import { useState } from 'react';
+import { SessionRSVPDetailSheet } from './SessionRSVPDetailSheet';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+  Pie,
+  PieChart as RePieChart,
+  Legend,
+} from 'recharts';
+import { sessionsApi } from '../../services/sessionsApi';
+import { volunteersApi } from '../../services/volunteersApi';
+import { useQuery } from '@tanstack/react-query';
 
 // Hook to fetch sessions (mix of recent past and upcoming)
 function useSessionsWithRSVPCounts() {
   return useQuery({
-    queryKey: ["admin-sessions-rsvp-overview"],
+    queryKey: ['admin-sessions-rsvp-overview'],
     queryFn: async () => {
       const session = await sessionsApi.getUpcomingSessionWithRsvp();
       let rsvpCount = { yes: 0, no: 0, maybe: 0 };
       if (session?.rsvp_enabled === 1 && session?.session_rsvps?.length) {
-        rsvpCount = session?.session_rsvps?.reduce((acc: { yes: number, no: number, maybe: number }, rsvp: { response: 'yes' | 'no' | 'maybe' }) => {
-          if (rsvp.response) {
-            acc[rsvp.response]++
-          }
-          return acc
-        }, { yes: 0, no: 0, maybe: 0 })
+        rsvpCount = session?.session_rsvps?.reduce(
+          (
+            acc: { yes: number; no: number; maybe: number },
+            rsvp: { response: 'yes' | 'no' | 'maybe' },
+          ) => {
+            if (rsvp.response) {
+              acc[rsvp.response]++;
+            }
+            return acc;
+          },
+          { yes: 0, no: 0, maybe: 0 },
+        );
       }
-      return { ...session, rsvpCount }
-    }
+      return { ...session, rsvpCount };
+    },
   });
 }
 
 function useVolunteerStatusStats() {
   return useQuery({
-    queryKey: ["volunteer-status-distribution"],
+    queryKey: ['volunteer-status-distribution'],
     queryFn: async () => {
       const vols = await volunteersApi.getAll();
       const counts = { approved: 0, pending: 0, rejected: 0 };
@@ -61,9 +82,9 @@ function useVolunteerStatusStats() {
       return [
         { name: 'Active', value: counts.approved, color: '#22c55e' },
         { name: 'Pending', value: counts.pending, color: '#f59e0b' },
-        { name: 'Rejected', value: counts.rejected, color: '#ef4444' }
+        { name: 'Rejected', value: counts.rejected, color: '#ef4444' },
       ];
-    }
+    },
   });
 }
 
@@ -74,11 +95,11 @@ export function AdminDashboard() {
   const { data: volunteerStatusData } = useVolunteerStatusStats();
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
-  const [selectedSessionTitle, setSelectedSessionTitle] = useState<string>("");
+  const [selectedSessionTitle, setSelectedSessionTitle] = useState<string>('');
 
   const handleSessionClick = (id: string, title: string) => {
     setSelectedSessionId(id);
-    setSelectedSessionTitle(title || "Session Details");
+    setSelectedSessionTitle(title || 'Session Details');
   };
 
   // Determine "Next Session": closest one in the future (or today)
@@ -87,8 +108,10 @@ export function AdminDashboard() {
 
   // Stat Card Component
   const StatCard = ({ title, value, subtitle, icon: Icon, trend, iconBg, borderColor }: any) => (
-    <motion.div whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 400 }}>
-      <Card className={`relative overflow-hidden shadow-sm hover:shadow-md transition-all border-l-4 ${borderColor}`}>
+    <motion.div whileHover={{ y: -2 }} transition={{ type: 'spring', stiffness: 400 }}>
+      <Card
+        className={`relative overflow-hidden shadow-sm hover:shadow-md transition-all border-l-4 ${borderColor}`}
+      >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pt-4 px-4">
           <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
           <div className={`p-1.5 rounded-lg ${iconBg}`}>
@@ -99,7 +122,9 @@ export function AdminDashboard() {
           <div className="text-2xl font-bold tracking-tight">{value}</div>
           <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
             {trend && (
-              <span className={`${trend.isPositive ? 'text-green-500' : 'text-red-500'} font-semibold`}>
+              <span
+                className={`${trend.isPositive ? 'text-green-500' : 'text-red-500'} font-semibold`}
+              >
                 {trend.isPositive ? '↑' : '↓'} {trend.value}%
               </span>
             )}
@@ -124,7 +149,7 @@ export function AdminDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Students"
-          value={statsLoading ? "..." : stats?.activeStudents || 0}
+          value={statsLoading ? '...' : stats?.activeStudents || 0}
           subtitle="vs last month"
           icon={GraduationCap}
           trend={{ value: 12, isPositive: true }}
@@ -133,7 +158,7 @@ export function AdminDashboard() {
         />
         <StatCard
           title="Total Volunteers"
-          value={statsLoading ? "..." : stats?.totalVolunteers || 0}
+          value={statsLoading ? '...' : stats?.totalVolunteers || 0}
           subtitle="active members"
           icon={Users}
           trend={{ value: 5, isPositive: true }}
@@ -142,7 +167,7 @@ export function AdminDashboard() {
         />
         <StatCard
           title="Sessions"
-          value={statsLoading ? "..." : stats?.sessionsThisMonth || 0}
+          value={statsLoading ? '...' : stats?.sessionsThisMonth || 0}
           subtitle="this month"
           icon={Calendar}
           iconBg="bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400"
@@ -171,24 +196,27 @@ export function AdminDashboard() {
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div className="space-y-4">
                   <div>
-                    <Badge variant="outline" className="mb-2 bg-background/50 backdrop-blur">Next Session</Badge>
+                    <Badge variant="outline" className="mb-2 bg-background/50 backdrop-blur">
+                      Next Session
+                    </Badge>
                     <h3 className="text-2xl md:text-3xl font-bold text-foreground">
-                      {sessionsWithCounts?.title || "Upcoming Session"}
+                      {sessionsWithCounts?.title || 'Upcoming Session'}
                     </h3>
                     <div className="flex items-center gap-4 text-muted-foreground mt-2 text-sm">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
-                        {sessionsWithCounts?.session_date && isValid(new Date(sessionsWithCounts?.session_date))
-                          ? format(new Date(sessionsWithCounts?.session_date), "EEEE, MMM dd")
-                          : "N/A"}
+                        {sessionsWithCounts?.session_date &&
+                        isValid(new Date(sessionsWithCounts?.session_date))
+                          ? format(new Date(sessionsWithCounts?.session_date), 'EEEE, MMM dd')
+                          : 'N/A'}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />
-                        {sessionsWithCounts?.start_time?.slice(0, 5) || "TBD"}
+                        {sessionsWithCounts?.start_time?.slice(0, 5) || 'TBD'}
                       </span>
                       <span className="flex items-center gap-1">
                         <MapPin className="w-4 h-4" />
-                        {(sessionsWithCounts as any)?.location || "TBD"}
+                        {(sessionsWithCounts as any)?.location || 'TBD'}
                       </span>
                     </div>
                   </div>
@@ -196,16 +224,28 @@ export function AdminDashboard() {
                   {(sessionsWithCounts as any)?.rsvp_enabled ? (
                     <div className="flex gap-3">
                       <div className="flex flex-col items-center justify-center bg-green-500/10 text-green-700 dark:text-green-400 px-4 py-2 rounded-xl border border-green-500/20 min-w-[70px]">
-                        <span className="text-2xl font-bold leading-none">{sessionsWithCounts?.rsvpCount?.yes}</span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">Yes</span>
+                        <span className="text-2xl font-bold leading-none">
+                          {sessionsWithCounts?.rsvpCount?.yes}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">
+                          Yes
+                        </span>
                       </div>
                       <div className="flex flex-col items-center justify-center bg-amber-500/10 text-amber-700 dark:text-amber-400 px-4 py-2 rounded-xl border border-amber-500/20 min-w-[70px]">
-                        <span className="text-2xl font-bold leading-none">{sessionsWithCounts?.rsvpCount?.maybe}</span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">Maybe</span>
+                        <span className="text-2xl font-bold leading-none">
+                          {sessionsWithCounts?.rsvpCount?.maybe}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">
+                          Maybe
+                        </span>
                       </div>
                       <div className="flex flex-col items-center justify-center bg-red-500/10 text-red-700 dark:text-red-400 px-4 py-2 rounded-xl border border-red-500/20 min-w-[70px]">
-                        <span className="text-2xl font-bold leading-none">{sessionsWithCounts?.rsvpCount?.no}</span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">No</span>
+                        <span className="text-2xl font-bold leading-none">
+                          {sessionsWithCounts?.rsvpCount?.no}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider mt-1">
+                          No
+                        </span>
                       </div>
                     </div>
                   ) : (
@@ -217,7 +257,9 @@ export function AdminDashboard() {
                   <Button
                     size="lg"
                     className="w-full md:w-auto shadow-lg bg-primary hover:bg-primary/90"
-                    onClick={() => handleSessionClick(sessionsWithCounts?.id, (sessionsWithCounts as any)?.title)}
+                    onClick={() =>
+                      handleSessionClick(sessionsWithCounts?.id, (sessionsWithCounts as any)?.title)
+                    }
                   >
                     <Users className="w-4 h-4 mr-2" />
                     View Guest List
@@ -240,25 +282,41 @@ export function AdminDashboard() {
           Quick Actions
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Button variant="outline" className="h-auto py-4 flex flex-col gap-2 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all shadow-sm" asChild>
+          <Button
+            variant="outline"
+            className="h-auto py-4 flex flex-col gap-2 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all shadow-sm"
+            asChild
+          >
             <Link to="/dashboard/notices">
               <Megaphone className="w-5 h-5 mb-1" />
               <span className="font-semibold text-xs md:text-sm">Post Notice</span>
             </Link>
           </Button>
-          <Button variant="outline" className="h-auto py-4 flex flex-col gap-2 hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200 transition-all shadow-sm" asChild>
+          <Button
+            variant="outline"
+            className="h-auto py-4 flex flex-col gap-2 hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200 transition-all shadow-sm"
+            asChild
+          >
             <Link to="/dashboard/volunteers">
               <UserPlus className="w-5 h-5 mb-1" />
               <span className="font-semibold text-xs md:text-sm">Add Volunteer</span>
             </Link>
           </Button>
-          <Button variant="outline" className="h-auto py-4 flex flex-col gap-2 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm" asChild>
+          <Button
+            variant="outline"
+            className="h-auto py-4 flex flex-col gap-2 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm"
+            asChild
+          >
             <Link to="/dashboard/students">
               <GraduationCap className="w-5 h-5 mb-1" />
               <span className="font-semibold text-xs md:text-sm">Add Student</span>
             </Link>
           </Button>
-          <Button variant="outline" className="h-auto py-4 flex flex-col gap-2 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all shadow-sm" asChild>
+          <Button
+            variant="outline"
+            className="h-auto py-4 flex flex-col gap-2 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200 transition-all shadow-sm"
+            asChild
+          >
             <Link to="/dashboard/sessions">
               <Plus className="w-5 h-5 mb-1" />
               <span className="font-semibold text-xs md:text-sm">Create Session</span>
@@ -288,11 +346,41 @@ export function AdminDashboard() {
                       <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} domain={[0, 100]} tickFormatter={v => `${v}%`} />
-                  <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }} />
-                  <Area type="monotone" dataKey="attendance" stroke="hsl(var(--primary))" strokeWidth={3} fillOpacity={1} fill="url(#attendanceGradient)" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="hsl(var(--border))"
+                  />
+                  <XAxis
+                    dataKey="date"
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                    domain={[0, 100]}
+                    tickFormatter={(v) => `${v}%`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: '8px',
+                      border: 'none',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="attendance"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#attendanceGradient)"
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

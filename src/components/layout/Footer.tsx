@@ -1,15 +1,15 @@
-import { Link } from "react-router-dom";
-import { Mail, Phone, MapPin, ExternalLink } from "lucide-react";
-import { useSiteContent } from "../../contexts/SiteContentContext";
+import { Link } from 'react-router-dom';
+import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
+import { useSiteContent } from '../../contexts/SiteContentContext';
 
 const footerNavLinkClass =
-  "inline-block rounded-sm transition-colors hover:text-sidebar-primary hover:underline underline-offset-4 decoration-sidebar-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar";
+  'inline-block rounded-sm transition-colors hover:text-sidebar-primary hover:underline underline-offset-4 decoration-sidebar-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar';
 
 const footerContactRowClass =
-  "group -mx-2 flex items-start gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-sidebar-accent/50";
+  'group -mx-2 flex items-start gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-sidebar-accent/50';
 
 const footerContactLinkClass =
-  "inline transition-colors group-hover:text-sidebar-primary group-hover:underline underline-offset-2 decoration-sidebar-primary/80";
+  'inline transition-colors group-hover:text-sidebar-primary group-hover:underline underline-offset-2 decoration-sidebar-primary/80';
 
 function InstagramBrandIcon({ className }: { className?: string }) {
   return (
@@ -67,29 +67,29 @@ function SocialIconLink({
 export function Footer() {
   const { getContent } = useSiteContent();
 
-  const address = getContent("contact", "address", "Near NID, Paldi, Ahmedabad");
-  const phone = getContent("contact", "phone", "+91 98765 43210");
-  const email = getContent("contact", "email", "umeedchildfoundation@gmail.com");
+  const address = getContent('contact', 'address', 'Near NID, Paldi, Ahmedabad');
+  const phone = getContent('contact', 'phone', '+91 98765 43210');
+  const email = getContent('contact', 'email', 'umeedchildfoundation@gmail.com');
   const footerText = getContent(
-    "branding",
-    "footer_text",
-    "Empowering underprivileged children through education, healthcare, and community support."
+    'branding',
+    'footer_text',
+    'Empowering underprivileged children through education, healthcare, and community support.',
   );
 
   const instagramUrl = getContent(
-    "social",
-    "instagram",
-    "https://www.instagram.com/umeed_child_foundation?igsh=MWJsdzVrYWh0N2Vraw=="
+    'social',
+    'instagram',
+    'https://www.instagram.com/umeed_child_foundation?igsh=MWJsdzVrYWh0N2Vraw==',
   );
   const linkedinUrl = getContent(
-    "social",
-    "linkedin",
-    "https://www.linkedin.com/in/umeed-child-foundation?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
+    'social',
+    'linkedin',
+    'https://www.linkedin.com/in/umeed-child-foundation?utm_source=share_via&utm_content=profile&utm_medium=member_ios',
   );
 
   const socialLinks = [
-    { url: instagramUrl, label: "Instagram", icon: <InstagramBrandIcon className="h-5 w-5" /> },
-    { url: linkedinUrl, label: "LinkedIn", icon: <LinkedInBrandIcon className="h-5 w-5" /> },
+    { url: instagramUrl, label: 'Instagram', icon: <InstagramBrandIcon className="h-5 w-5" /> },
+    { url: linkedinUrl, label: 'LinkedIn', icon: <LinkedInBrandIcon className="h-5 w-5" /> },
   ].filter((link) => link.url);
 
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
@@ -213,7 +213,7 @@ export function Footer() {
                   className="h-4 w-4 shrink-0 text-sidebar-primary transition-colors group-hover:text-sidebar-primary md:h-5 md:w-5"
                   aria-hidden="true"
                 />
-                <a href={`tel:${phone.replace(/\s/g, "")}`} className={footerContactLinkClass}>
+                <a href={`tel:${phone.replace(/\s/g, '')}`} className={footerContactLinkClass}>
                   {phone}
                 </a>
               </li>
@@ -231,9 +231,7 @@ export function Footer() {
         </div>
 
         <div className="mt-6 border-t border-sidebar-border pt-4 text-center text-xs text-sidebar-foreground/60 md:mt-8 md:pt-6 md:text-sm">
-          <p>
-            &copy; {new Date().getFullYear()} UMEED Child Foundation. All rights reserved.
-          </p>
+          <p>&copy; {new Date().getFullYear()} UMEED Child Foundation. All rights reserved.</p>
         </div>
       </div>
     </footer>

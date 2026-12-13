@@ -1,17 +1,12 @@
-import React, { createContext, useContext, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import type { RootState, AppDispatch } from "../store/store";
-import {
-  loginThunk,
-  registerThunk,
-  logout,
-  setVolunteerInfo,
-} from "../store/slices/authSlice";
-import { volunteersApi } from "../services/volunteersApi";
-import type { AuthUser } from "../services/authApi";
+import React, { createContext, useContext, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from '../store/store';
+import { loginThunk, registerThunk, logout, setVolunteerInfo } from '../store/slices/authSlice';
+import { volunteersApi } from '../services/volunteersApi';
+import type { AuthUser } from '../services/authApi';
 
-type AppRole = "volunteer" | "admin" | "super_admin";
-type VolunteerStatus = "pending" | "approved" | "rejected" | "inactive" | null;
+type AppRole = 'volunteer' | 'admin' | 'super_admin';
+type VolunteerStatus = 'pending' | 'approved' | 'rejected' | 'inactive' | null;
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -20,11 +15,7 @@ interface AuthContextType {
   volunteerStatus: VolunteerStatus;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (
-    email: string,
-    password: string,
-    fullName: string,
-  ) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signOut: () => void;
   isAdmin: boolean;
   isSuperAdmin: boolean;
@@ -66,11 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: null };
   };
 
-  const signUp = async (
-    email: string,
-    password: string,
-    fullName: string,
-  ) => {
+  const signUp = async (email: string, password: string, fullName: string) => {
     const result = await dispatch(registerThunk({ email, password, fullName }));
     if (registerThunk.rejected.match(result)) {
       return { error: new Error(result.payload as string) };
@@ -84,8 +71,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const role = (user?.role as AppRole) ?? null;
   const roleLower = role?.toLowerCase();
-  const isAdmin = roleLower === "admin" || roleLower === "super_admin";
-  const isSuperAdmin = roleLower === "super_admin";
+  const isAdmin = roleLower === 'admin' || roleLower === 'super_admin';
+  const isSuperAdmin = roleLower === 'super_admin';
 
   return (
     <AuthContext.Provider
@@ -110,7 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
+    throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
 }

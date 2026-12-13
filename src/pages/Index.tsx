@@ -1,8 +1,8 @@
-import { Hero } from "../components/home/Hero";
-import { WhatWeDo } from "../components/home/WhatWeDo";
-import { Impact } from "../components/home/Impact";
-import { ImpactStories } from "../components/home/ImpactStories";
-import { CallToAction } from "../components/home/CallToAction";
+import { Hero } from '../components/home/Hero';
+import { WhatWeDo } from '../components/home/WhatWeDo';
+import { Impact } from '../components/home/Impact';
+import { ImpactStories } from '../components/home/ImpactStories';
+import { CallToAction } from '../components/home/CallToAction';
 
 const Index = () => {
   return (

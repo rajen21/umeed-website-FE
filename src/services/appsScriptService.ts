@@ -14,9 +14,7 @@ declare global {
   }
 }
 
-async function callViaProxy(
-  payload: Record<string, string>,
-): Promise<AppsScriptResponse> {
+async function callViaProxy(payload: Record<string, string>): Promise<AppsScriptResponse> {
   const response = await fetch(appsScriptConfig.proxyPath, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -25,9 +23,7 @@ async function callViaProxy(
   return (await response.json()) as AppsScriptResponse;
 }
 
-function callViaJsonp(
-  payload: Record<string, string>,
-): Promise<AppsScriptResponse> {
+function callViaJsonp(payload: Record<string, string>): Promise<AppsScriptResponse> {
   return new Promise((resolve, reject) => {
     const callbackName = `umeedAppsScriptCb_${Date.now()}`;
     const script = document.createElement('script');
@@ -80,9 +76,7 @@ function callViaJsonp(
   });
 }
 
-export async function callAppsScript(
-  payload: Record<string, string>,
-): Promise<AppsScriptResponse> {
+export async function callAppsScript(payload: Record<string, string>): Promise<AppsScriptResponse> {
   if (!appsScriptConfig.url && !appsScriptConfig.proxyPath) {
     return { success: false, error: 'Apps Script not configured' };
   }

@@ -15,9 +15,7 @@ export function generateVolunteerId(existingMax: number): string {
  * @param id - The volunteer ID string (e.g., "UMV1001")
  * @returns The sequential number, or 0 if invalid
  */
-export function getVolunteerSequentialNumber(
-  id: string | null | undefined,
-): number {
+export function getVolunteerSequentialNumber(id: string | null | undefined): number {
   if (!id) return 0;
   const match = id.match(/^UMV(\d+)$/);
   if (!match) return 0;

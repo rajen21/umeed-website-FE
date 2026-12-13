@@ -1,31 +1,31 @@
-import { motion } from "framer-motion";
-import { Users, GraduationCap, MapPin, Calendar } from "lucide-react";
-import { Section, SectionHeader } from "../../components/ui/section";
+import { motion } from 'framer-motion';
+import { Users, GraduationCap, MapPin, Calendar } from 'lucide-react';
+import { Section, SectionHeader } from '../../components/ui/section';
 
 const stats = [
   {
     icon: Users,
-    value: "65+",
-    label: "Children",
-    description: "Empowered through education",
+    value: '65+',
+    label: 'Children',
+    description: 'Empowered through education',
   },
   {
     icon: GraduationCap,
-    value: "40+",
-    label: "Volunteers",
-    description: "Dedicated to making a difference",
+    value: '40+',
+    label: 'Volunteers',
+    description: 'Dedicated to making a difference',
   },
   {
     icon: MapPin,
-    value: "2",
-    label: "Locations",
-    description: "Serving communities across the city",
+    value: '2',
+    label: 'Locations',
+    description: 'Serving communities across the city',
   },
   {
     icon: Calendar,
-    value: "52",
-    label: "Sundays/Year",
-    description: "Consistent weekly sessions",
+    value: '52',
+    label: 'Sundays/Year',
+    description: 'Consistent weekly sessions',
   },
 ];
 
@@ -46,7 +46,7 @@ export function Impact() {
             initial={{ opacity: 0, scale: 0.9, y: 30 }}
             whileInView={{ opacity: 1, scale: 1, y: 0 }}
             viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: index * 0.1, ease: "easeOut" }}
+            transition={{ duration: 0.7, delay: index * 0.1, ease: 'easeOut' }}
             className="relative p-6 rounded-2xl bg-card border border-border overflow-hidden group hover:shadow-lg transition-all duration-300"
           >
             <div className="absolute top-0 right-0 w-24 h-24 bg-secondary/20 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover:bg-secondary/30 transition-colors" />
@@ -57,12 +57,8 @@ export function Impact() {
               <div className="font-display text-4xl font-bold text-foreground mb-1">
                 {stat.value}
               </div>
-              <div className="text-sm font-medium text-foreground mb-1">
-                {stat.label}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {stat.description}
-              </p>
+              <div className="text-sm font-medium text-foreground mb-1">{stat.label}</div>
+              <p className="text-xs text-muted-foreground">{stat.description}</p>
             </div>
           </motion.div>
         ))}

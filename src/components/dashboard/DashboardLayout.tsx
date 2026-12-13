@@ -1,13 +1,18 @@
-import { useRef, useState, useEffect } from "react";
-import { Outlet, Link } from "react-router-dom";
-import { SidebarProvider, SidebarTrigger, SidebarInset, useSidebar } from "../../components/ui/sidebar";
-import { DashboardSidebar } from "./DashboardSidebar";
-import { Bell, LogOut, Settings, User } from "lucide-react";
-import { ModeToggle } from "../../components/ModeToggle";
-import { Button } from "../../components/ui/button";
-import { useAuth } from "../../contexts/AuthContext";
-import { volunteersApi } from "../../services/volunteersApi";
-import { useToast } from "../../hooks/use-toast";
+import { useRef, useState, useEffect } from 'react';
+import { Outlet, Link } from 'react-router-dom';
+import {
+  SidebarProvider,
+  SidebarTrigger,
+  SidebarInset,
+  useSidebar,
+} from '../../components/ui/sidebar';
+import { DashboardSidebar } from './DashboardSidebar';
+import { Bell, LogOut, Settings, User } from 'lucide-react';
+import { ModeToggle } from '../../components/ModeToggle';
+import { Button } from '../../components/ui/button';
+import { useAuth } from '../../contexts/AuthContext';
+import { volunteersApi } from '../../services/volunteersApi';
+import { useToast } from '../../hooks/use-toast';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,16 +20,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../../components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "../../components/ui/popover";
-import { Avatar, AvatarFallback, AvatarImage } from "../../components/ui/avatar";
-import { ScrollArea } from "../../components/ui/scroll-area";
-import { useNotifications } from "../../hooks/useStats";
-import { format } from "date-fns";
+} from '../../components/ui/dropdown-menu';
+import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
+import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar';
+import { ScrollArea } from '../../components/ui/scroll-area';
+import { useNotifications } from '../../hooks/useStats';
+import { format } from 'date-fns';
 
 function DashboardLayoutContent() {
   const { user, role, signOut } = useAuth();
@@ -36,7 +37,7 @@ function DashboardLayoutContent() {
   const [volunteerAvatarReady, setVolunteerAvatarReady] = useState(false);
 
   // Notification Logic
-  const { data: notifications } = useNotifications(10, role === "admin" ? undefined : "internal");
+  const { data: notifications } = useNotifications(10, role === 'admin' ? undefined : 'internal');
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
@@ -48,7 +49,7 @@ function DashboardLayoutContent() {
   // Auto-link Volunteer Profile to User Account
   useEffect(() => {
     const linkVolunteerProfile = async () => {
-      if (!user?.email || !user.id || role !== "volunteer") return;
+      if (!user?.email || !user.id || role !== 'volunteer') return;
 
       try {
         const vols = await volunteersApi.getAll({ email: user.email });
@@ -56,9 +57,9 @@ function DashboardLayoutContent() {
         if (unlinked) {
           await volunteersApi.update(unlinked.id, { user_id: user.id } as any);
           toast({
-            title: "Profile Linked",
-            description: "Your volunteer profile has been connected to your account.",
-            className: "bg-green-50 border-green-200",
+            title: 'Profile Linked',
+            description: 'Your volunteer profile has been connected to your account.',
+            className: 'bg-green-50 border-green-200',
           });
         }
       } catch {
@@ -131,15 +132,22 @@ function DashboardLayoutContent() {
               <SidebarTrigger className="-ml-1 shrink-0" />
               <div className="min-w-0 hidden md:block">
                 <h1 className="text-base md:text-lg font-semibold text-foreground truncate">
-                  Welcome, {volunteerName?.split(' ')[0] || user?.fullName?.split(' ')[0] || user?.email?.split("@")[0] || "User"}
+                  Welcome,{' '}
+                  {volunteerName?.split(' ')[0] ||
+                    user?.fullName?.split(' ')[0] ||
+                    user?.email?.split('@')[0] ||
+                    'User'}
                 </h1>
-
               </div>
             </div>
             <div className="flex items-center gap-2 md:gap-4 shrink-0">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="relative text-muted-foreground hover:text-foreground"
+                  >
                     <Bell className="w-5 h-5" />
                     {unreadCount > 0 && (
                       <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full animate-pulse ring-2 ring-background" />
@@ -150,7 +158,12 @@ function DashboardLayoutContent() {
                   <div className="flex items-center justify-between p-4 border-b">
                     <h4 className="font-semibold">Notifications</h4>
                     {unreadCount > 0 && (
-                      <Button variant="ghost" size="sm" className="h-auto px-2 text-xs" onClick={markAllRead}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-auto px-2 text-xs"
+                        onClick={markAllRead}
+                      >
                         Mark all read
                       </Button>
                     )}
@@ -161,13 +174,16 @@ function DashboardLayoutContent() {
                         notifications.map((notification) => (
                           <div
                             key={notification.id}
-                            className={`flex flex-col gap-1 p-3 rounded-md transition-colors hover:bg-muted/50 ${unreadCount > 0 ? "bg-primary/5" : ""
-                              }`}
+                            className={`flex flex-col gap-1 p-3 rounded-md transition-colors hover:bg-muted/50 ${
+                              unreadCount > 0 ? 'bg-primary/5' : ''
+                            }`}
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-sm font-medium line-clamp-1">{notification.title}</span>
+                              <span className="text-sm font-medium line-clamp-1">
+                                {notification.title}
+                              </span>
                               <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
-                                {format(new Date(notification.date), "MMM dd")}
+                                {format(new Date(notification.date), 'MMM dd')}
                               </span>
                             </div>
                             <p className="text-xs text-muted-foreground line-clamp-2">
@@ -196,12 +212,18 @@ function DashboardLayoutContent() {
                   <Button variant="ghost" className="relative h-9 w-9 rounded-full">
                     <Avatar className="h-9 w-9 border border-border">
                       <AvatarImage
-                        src={volunteerAvatarReady ? (volunteerAvatar || user?.avatarUrl || "/placeholder-avatar.jpg") : undefined}
-                        alt={user?.email || "User"}
+                        src={
+                          volunteerAvatarReady
+                            ? volunteerAvatar || user?.avatarUrl || '/placeholder-avatar.jpg'
+                            : undefined
+                        }
+                        alt={user?.email || 'User'}
                         className="object-cover"
                       />
                       <AvatarFallback className="bg-primary/10 text-primary">
-                        {volunteerName ? volunteerName[0].toUpperCase() : (user?.email?.[0].toUpperCase() || "U")}
+                        {volunteerName
+                          ? volunteerName[0].toUpperCase()
+                          : user?.email?.[0].toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
@@ -211,7 +233,7 @@ function DashboardLayoutContent() {
                     <div className="flex flex-col space-y-1">
                       <p className="text-sm font-medium leading-none truncate">{user?.email}</p>
                       <p className="text-xs leading-none text-muted-foreground capitalize">
-                        {role?.replace("_", " ")}
+                        {role?.replace('_', ' ')}
                       </p>
                     </div>
                   </DropdownMenuLabel>
@@ -229,7 +251,10 @@ function DashboardLayoutContent() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={signOut} className="text-destructive focus:text-destructive">
+                  <DropdownMenuItem
+                    onClick={signOut}
+                    className="text-destructive focus:text-destructive"
+                  >
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
                   </DropdownMenuItem>

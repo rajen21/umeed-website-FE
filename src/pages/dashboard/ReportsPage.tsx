@@ -1,13 +1,13 @@
-import { useStats, useAttendanceStats } from "../../hooks/useStats";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
-import { GraduationCap, Users, Calendar } from "lucide-react";
+import { useStats, useAttendanceStats } from '../../hooks/useStats';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { GraduationCap, Users, Calendar } from 'lucide-react';
 
 const downloadCsv = (filename: string, rows: string[][]) => {
-  const csvContent = rows.map((r) => r.join(",")).join("\n");
-  const blob = new Blob([csvContent], { type: "text/csv" });
+  const csvContent = rows.map((r) => r.join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
+  const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
@@ -19,20 +19,20 @@ export default function ReportsPage() {
 
   const handleExportSummary = () => {
     const rows = [
-      ["Metric", "Value"],
-      ["Active Students", String(stats?.activeStudents || 0)],
-      ["Active Volunteers", String(stats?.activeVolunteers || 0)],
-      ["Sessions This Month", String(stats?.sessionsThisMonth || 0)],
-      ["Total Sessions", String(stats?.totalSessions || 0)],
-      ["Avg Attendance %", String(attendance?.avgAttendance || 0)],
+      ['Metric', 'Value'],
+      ['Active Students', String(stats?.activeStudents || 0)],
+      ['Active Volunteers', String(stats?.activeVolunteers || 0)],
+      ['Sessions This Month', String(stats?.sessionsThisMonth || 0)],
+      ['Total Sessions', String(stats?.totalSessions || 0)],
+      ['Avg Attendance %', String(attendance?.avgAttendance || 0)],
     ];
-    downloadCsv("summary.csv", rows);
+    downloadCsv('summary.csv', rows);
   };
 
   const handleExportAttendance = () => {
-    const rows = [["Session", "Attendance%"]];
+    const rows = [['Session', 'Attendance%']];
     (attendance?.chartData || []).forEach((row) => rows.push([row.date, String(row.attendance)]));
-    downloadCsv("attendance.csv", rows);
+    downloadCsv('attendance.csv', rows);
   };
 
   return (
@@ -79,11 +79,12 @@ export default function ReportsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-3xl font-semibold">{stats?.totalSessions ?? 0}</p>
-            <p className="text-sm text-muted-foreground">This month: {stats?.sessionsThisMonth ?? 0}</p>
+            <p className="text-sm text-muted-foreground">
+              This month: {stats?.sessionsThisMonth ?? 0}
+            </p>
           </CardContent>
         </Card>
       </div>
     </div>
   );
 }
-

@@ -19,22 +19,14 @@ export interface Application {
 
 export const applicationsApi = {
   getAll: (params?: Record<string, string | undefined>) =>
-    apiClient
-      .get<Application[]>('/volunteer_applications', { params })
-      .then((r) => r.data),
+    apiClient.get<Application[]>('/volunteer_applications', { params }).then((r) => r.data),
 
   getById: (id: string) =>
-    apiClient
-      .get<Application>(`/volunteer_applications/${id}`)
-      .then((r) => r.data),
+    apiClient.get<Application>(`/volunteer_applications/${id}`).then((r) => r.data),
 
   create: (data: Partial<Application>) =>
-    apiClient
-      .post<Application>('/volunteer_applications', data)
-      .then((r) => r.data),
+    apiClient.post<Application>('/volunteer_applications', data).then((r) => r.data),
 
   update: (id: string, data: Partial<Application>) =>
-    apiClient
-      .patch<Application>(`/volunteer_applications/${id}`, data)
-      .then((r) => r.data),
+    apiClient.patch<Application>(`/volunteer_applications/${id}`, data).then((r) => r.data),
 };

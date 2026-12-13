@@ -1,26 +1,26 @@
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
-import { Bell, Calendar } from "lucide-react";
-import { Section } from "../components/ui/section";
-import { Badge } from "../components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
-import { noticesApi } from "../services/noticesApi";
-import { format } from "date-fns";
+import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { Bell, Calendar } from 'lucide-react';
+import { Section } from '../components/ui/section';
+import { Badge } from '../components/ui/badge';
+import { useQuery } from '@tanstack/react-query';
+import { noticesApi } from '../services/noticesApi';
+import { format } from 'date-fns';
 
 type PublicNotice = {
   id: string;
   title: string;
   description: string | null;
   published_date: string | null;
-  visibility: "public" | "internal";
+  visibility: 'public' | 'internal';
   attachment_url?: string | null;
 };
 
 const Notices = () => {
   const { data, isLoading } = useQuery({
-    queryKey: ["notices-public"],
+    queryKey: ['notices-public'],
     queryFn: async () => {
-      const data = await noticesApi.getAll({ visibility: "public" });
+      const data = await noticesApi.getAll({ visibility: 'public' });
       return (data as PublicNotice[]).sort((a, b) => {
         const dateA = a.published_date ? new Date(a.published_date).getTime() : 0;
         const dateB = b.published_date ? new Date(b.published_date).getTime() : 0;
@@ -31,7 +31,7 @@ const Notices = () => {
   const notices = data || [];
   const parsePoll = (n: PublicNotice) => {
     if (!n.attachment_url) return null;
-    if (!n.attachment_url.startsWith("poll:")) return null;
+    if (!n.attachment_url.startsWith('poll:')) return null;
     try {
       const json = n.attachment_url.slice(5);
       const parsed = JSON.parse(json);
@@ -42,7 +42,13 @@ const Notices = () => {
     }
   };
 
-  const NoticePoll = ({ poll, noticeId }: { poll: { question: string; options: string[] }; noticeId: string }) => {
+  const NoticePoll = ({
+    poll,
+    noticeId,
+  }: {
+    poll: { question: string; options: string[] };
+    noticeId: string;
+  }) => {
     const storageKey = `umeed-poll-vote-${noticeId}`;
     const [selected, setSelected] = useState<string | null>(null);
     const [hasVoted, setHasVoted] = useState(false);
@@ -66,8 +72,11 @@ const Notices = () => {
             <button
               key={i}
               onClick={() => onChoose(opt)}
-              className={`px-3 py-2 rounded-full border transition-colors ${selected === opt ? "bg-primary text-primary-foreground border-primary" : "bg-secondary/40 hover:bg-secondary"
-                }`}
+              className={`px-3 py-2 rounded-full border transition-colors ${
+                selected === opt
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-secondary/40 hover:bg-secondary'
+              }`}
               aria-pressed={selected === opt}
             >
               {opt}
@@ -128,14 +137,22 @@ const Notices = () => {
                         <div className="flex items-center gap-2 mb-2">
                           {(() => {
                             const d = notice.published_date;
-                            const isNew = d ? new Date(d) >= new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) : false;
+                            const isNew = d
+                              ? new Date(d) >= new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+                              : false;
                             return isNew ? (
-                              <Badge className="bg-primary text-primary-foreground text-xs">New</Badge>
+                              <Badge className="bg-primary text-primary-foreground text-xs">
+                                New
+                              </Badge>
                             ) : null;
                           })()}
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             <Calendar className="w-3.5 h-3.5" />
-                            <span>{notice.published_date ? format(new Date(notice.published_date), "PPP") : ""}</span>
+                            <span>
+                              {notice.published_date
+                                ? format(new Date(notice.published_date), 'PPP')
+                                : ''}
+                            </span>
                           </div>
                         </div>
                         <h3 className="font-display text-lg font-semibold text-foreground mb-2">

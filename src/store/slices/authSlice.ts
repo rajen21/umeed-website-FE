@@ -44,18 +44,13 @@ function saveToStorage(user: AuthUser, token: string) {
 
 export const loginThunk = createAsyncThunk(
   'auth/login',
-  async (
-    { email, password }: { email: string; password: string },
-    { rejectWithValue },
-  ) => {
+  async ({ email, password }: { email: string; password: string }, { rejectWithValue }) => {
     try {
       const data = await authApi.login(email, password);
       saveToStorage(data.user, data.token);
       return data;
     } catch (err: any) {
-      return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? 'Login failed',
-      );
+      return rejectWithValue(err.response?.data?.error ?? err.message ?? 'Login failed');
     }
   },
 );
@@ -63,11 +58,7 @@ export const loginThunk = createAsyncThunk(
 export const registerThunk = createAsyncThunk(
   'auth/register',
   async (
-    {
-      email,
-      password,
-      fullName,
-    }: { email: string; password: string; fullName: string },
+    { email, password, fullName }: { email: string; password: string; fullName: string },
     { rejectWithValue },
   ) => {
     try {
@@ -75,9 +66,7 @@ export const registerThunk = createAsyncThunk(
       saveToStorage(data.user, data.token);
       return data;
     } catch (err: any) {
-      return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? 'Registration failed',
-      );
+      return rejectWithValue(err.response?.data?.error ?? err.message ?? 'Registration failed');
     }
   },
 );
@@ -99,9 +88,7 @@ export const updateUserThunk = createAsyncThunk(
       if (state.token) saveToStorage(updated, state.token);
       return updated;
     } catch (err: any) {
-      return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? 'Update failed',
-      );
+      return rejectWithValue(err.response?.data?.error ?? err.message ?? 'Update failed');
     }
   },
 );
@@ -109,18 +96,13 @@ export const updateUserThunk = createAsyncThunk(
 export const changePasswordThunk = createAsyncThunk(
   'auth/changePassword',
   async (
-    {
-      currentPassword,
-      newPassword,
-    }: { currentPassword: string; newPassword: string },
+    { currentPassword, newPassword }: { currentPassword: string; newPassword: string },
     { rejectWithValue },
   ) => {
     try {
       return await authApi.changePassword(currentPassword, newPassword);
     } catch (err: any) {
-      return rejectWithValue(
-        err.response?.data?.error ?? err.message ?? 'Password change failed',
-      );
+      return rejectWithValue(err.response?.data?.error ?? err.message ?? 'Password change failed');
     }
   },
 );

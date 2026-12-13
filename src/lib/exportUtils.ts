@@ -15,47 +15,23 @@ export const exportToExcel = async () => {
       applicationsApi.getAll(),
     ]);
 
-    const volunteers = sortByName(
-      volunteersRaw,
-      (v: { name?: string }) => v.name,
-    );
-    const students = sortByName(
-      studentsRaw,
-      (s: { full_name?: string }) => s.full_name,
-    );
-    const applications = sortByName(
-      applicationsRaw,
-      (a: { full_name?: string }) => a.full_name,
-    );
+    const volunteers = sortByName(volunteersRaw, (v: { name?: string }) => v.name);
+    const students = sortByName(studentsRaw, (s: { full_name?: string }) => s.full_name);
+    const applications = sortByName(applicationsRaw, (a: { full_name?: string }) => a.full_name);
 
     const wb = XLSX.utils.book_new();
 
     if (volunteers.length) {
-      XLSX.utils.book_append_sheet(
-        wb,
-        XLSX.utils.json_to_sheet(volunteers),
-        'Volunteers',
-      );
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(volunteers), 'Volunteers');
     }
     if (students.length) {
-      XLSX.utils.book_append_sheet(
-        wb,
-        XLSX.utils.json_to_sheet(students),
-        'Students',
-      );
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(students), 'Students');
     }
     if (applications.length) {
-      XLSX.utils.book_append_sheet(
-        wb,
-        XLSX.utils.json_to_sheet(applications),
-        'Applications',
-      );
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(applications), 'Applications');
     }
 
-    XLSX.writeFile(
-      wb,
-      `umeed_data_export_${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
-    );
+    XLSX.writeFile(wb, `umeed_data_export_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
     return { success: true };
   } catch (error) {
     console.error('Export failed:', error);
@@ -79,14 +55,8 @@ export const exportToPDF = async () => {
       studentsApi.getAll(),
     ]);
 
-    const volunteers = sortByName(
-      volunteersRaw,
-      (v: { name?: string }) => v.name,
-    );
-    const students = sortByName(
-      studentsRaw,
-      (s: { full_name?: string }) => s.full_name,
-    );
+    const volunteers = sortByName(volunteersRaw, (v: { name?: string }) => v.name);
+    const students = sortByName(studentsRaw, (s: { full_name?: string }) => s.full_name);
 
     let finalY = 40;
 
@@ -95,12 +65,7 @@ export const exportToPDF = async () => {
       doc.setFontSize(16);
       doc.text(`Volunteers (${volunteers.length})`, 14, finalY);
 
-      const volData = volunteers.map((v: any) => [
-        v.name,
-        v.email,
-        v.phone || '-',
-        v.status,
-      ]);
+      const volData = volunteers.map((v: any) => [v.name, v.email, v.phone || '-', v.status]);
 
       autoTable(doc, {
         startY: finalY + 5,

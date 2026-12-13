@@ -5,8 +5,7 @@ export const sessionsApi = {
   getAll: (params?: Record<string, string | undefined>) =>
     apiClient.get<Session[]>('/sessions', { params }).then((r) => r.data),
 
-  getById: (id: string) =>
-    apiClient.get<Session>(`/sessions/${id}`).then((r) => r.data),
+  getById: (id: string) => apiClient.get<Session>(`/sessions/${id}`).then((r) => r.data),
 
   create: (data: Partial<Session>) =>
     apiClient.post<Session>('/sessions', data).then((r) => r.data),
@@ -16,13 +15,10 @@ export const sessionsApi = {
 
   save: (data: Partial<Session>) =>
     data.id
-      ? apiClient
-          .patch<Session>(`/sessions/${data.id}`, data)
-          .then((r) => r.data)
+      ? apiClient.patch<Session>(`/sessions/${data.id}`, data).then((r) => r.data)
       : apiClient.post<Session>('/sessions', data).then((r) => r.data),
 
-  remove: (id: string) =>
-    apiClient.delete(`/sessions/${id}`).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/sessions/${id}`).then((r) => r.data),
   getUpcomingSessionWithRsvp: () =>
     apiClient.get('/sessions/get-latest-session-details').then((r) => r.data),
 };

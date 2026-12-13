@@ -1,19 +1,26 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
-import { attendanceApi } from "../../services/attendanceApi";
-import { useAuth } from "../../contexts/AuthContext";
-import { Card, CardContent } from "../../components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
-import { Badge } from "../../components/ui/badge";
-import { Button } from "../../components/ui/button";
-import { format } from "date-fns";
-import { useToast } from "../../hooks/use-toast";
-import { Input } from "../../components/ui/input";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, useMemo } from 'react';
+import { attendanceApi } from '../../services/attendanceApi';
+import { useAuth } from '../../contexts/AuthContext';
+import { Card, CardContent } from '../../components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { format } from 'date-fns';
+import { useToast } from '../../hooks/use-toast';
+import { Input } from '../../components/ui/input';
 
 type Row = {
   id: string;
   session_id: string;
-  status: "present" | "absent" | "late" | "excused";
+  status: 'present' | 'absent' | 'late' | 'excused';
   sessions?: { session_date: string; location: string | null };
 };
 
@@ -21,10 +28,10 @@ export default function MyAttendancePage() {
   const { volunteerId } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
   const { data, isLoading } = useQuery({
-    queryKey: ["my-attendance", volunteerId],
+    queryKey: ['my-attendance', volunteerId],
     enabled: !!volunteerId,
     queryFn: () =>
       attendanceApi.getVolunteerAttendance({ volunteer_id: volunteerId! }) as Promise<Row[]>,
@@ -37,23 +44,27 @@ export default function MyAttendancePage() {
       (row) =>
         row.sessions?.session_date?.toLowerCase().includes(q) ||
         row.session_id.toLowerCase().includes(q) ||
-        row.sessions?.location?.toLowerCase().includes(q)
+        row.sessions?.location?.toLowerCase().includes(q),
     );
   }, [data, search]);
 
   const updateMutation = useMutation({
-    mutationFn: (payload: { sessionId: string; status: Row["status"] }) =>
+    mutationFn: (payload: { sessionId: string; status: Row['status'] }) =>
       attendanceApi.markVolunteerAttendance({
         volunteer_id: volunteerId!,
         session_id: payload.sessionId,
         status: payload.status,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["my-attendance", volunteerId] });
-      toast({ title: "Attendance updated" });
+      queryClient.invalidateQueries({ queryKey: ['my-attendance', volunteerId] });
+      toast({ title: 'Attendance updated' });
     },
     onError: (error) =>
-      toast({ title: "Error updating attendance", description: (error as Error).message, variant: "destructive" }),
+      toast({
+        title: 'Error updating attendance',
+        description: (error as Error).message,
+        variant: 'destructive',
+      }),
   });
 
   return (
@@ -93,22 +104,26 @@ export default function MyAttendancePage() {
                   filtered.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className="font-medium">
-                        {row.sessions?.session_date ? format(new Date(row.sessions.session_date), "PPP") : row.session_id}
-                        <div className="text-xs text-muted-foreground">{row.sessions?.location}</div>
+                        {row.sessions?.session_date
+                          ? format(new Date(row.sessions.session_date), 'PPP')
+                          : row.session_id}
+                        <div className="text-xs text-muted-foreground">
+                          {row.sessions?.location}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Badge className="capitalize">{row.status}</Badge>
                       </TableCell>
                       <TableCell className="text-right space-x-1">
-                        {["present", "absent", "late", "excused"].map((status) => (
+                        {['present', 'absent', 'late', 'excused'].map((status) => (
                           <Button
                             key={status}
                             size="sm"
-                            variant={row.status === status ? "secondary" : "outline"}
+                            variant={row.status === status ? 'secondary' : 'outline'}
                             onClick={() =>
                               updateMutation.mutate({
                                 sessionId: row.session_id,
-                                status: status as Row["status"],
+                                status: status as Row['status'],
                               })
                             }
                             disabled={updateMutation.isPending}
@@ -134,4 +149,3 @@ export default function MyAttendancePage() {
     </div>
   );
 }
-

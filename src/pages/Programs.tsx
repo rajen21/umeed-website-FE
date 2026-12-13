@@ -1,43 +1,43 @@
-import { motion } from "framer-motion";
-import { BookOpen, Palette, Trophy, Users, Clock, MapPin } from "lucide-react";
-import { Section, SectionHeader } from "../components/ui/section";
+import { motion } from 'framer-motion';
+import { BookOpen, Palette, Trophy, Users, Clock, MapPin } from 'lucide-react';
+import { Section, SectionHeader } from '../components/ui/section';
 
 const programs = [
   {
     icon: BookOpen,
-    title: "Sunday School Program",
+    title: 'Sunday School Program',
     description:
-      "Our flagship program where volunteers teach academic subjects to children every Sunday. Topics include Math, English, Science, and local language skills.",
-    schedule: "Every Sunday, 10 AM - 1 PM",
-    location: "Community Centers across the city",
-    color: "bg-primary/10 text-primary",
+      'Our flagship program where volunteers teach academic subjects to children every Sunday. Topics include Math, English, Science, and local language skills.',
+    schedule: 'Every Sunday, 10 AM - 1 PM',
+    location: 'Community Centers across the city',
+    color: 'bg-primary/10 text-primary',
   },
   {
     icon: Palette,
-    title: "Creative Arts",
+    title: 'Creative Arts',
     description:
-      "Monthly art and craft sessions to nurture creativity and self-expression. Children learn drawing, painting, and handicrafts.",
-    schedule: "First Sunday of every month",
-    location: "Various venues",
-    color: "bg-umeed-yellow/20 text-umeed-orange",
+      'Monthly art and craft sessions to nurture creativity and self-expression. Children learn drawing, painting, and handicrafts.',
+    schedule: 'First Sunday of every month',
+    location: 'Various venues',
+    color: 'bg-umeed-yellow/20 text-umeed-orange',
   },
   {
     icon: Trophy,
-    title: "Sports & Games",
+    title: 'Sports & Games',
     description:
-      "Regular sports activities to promote physical fitness, teamwork, and healthy competition among our students.",
-    schedule: "Quarterly sports days",
-    location: "Local playgrounds",
-    color: "bg-accent/10 text-accent",
+      'Regular sports activities to promote physical fitness, teamwork, and healthy competition among our students.',
+    schedule: 'Quarterly sports days',
+    location: 'Local playgrounds',
+    color: 'bg-accent/10 text-accent',
   },
   {
     icon: Users,
-    title: "Life Skills Workshops",
+    title: 'Life Skills Workshops',
     description:
-      "Sessions on communication, hygiene, financial literacy, and other essential life skills to prepare children for the future.",
-    schedule: "Monthly workshops",
-    location: "Community halls",
-    color: "bg-umeed-sage/20 text-umeed-sage",
+      'Sessions on communication, hygiene, financial literacy, and other essential life skills to prepare children for the future.',
+    schedule: 'Monthly workshops',
+    location: 'Community halls',
+    color: 'bg-umeed-sage/20 text-umeed-sage',
   },
 ];
 
@@ -60,8 +60,8 @@ const Programs = () => {
               Education Beyond Books
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              We offer comprehensive programs that nurture the mind, body, and
-              spirit of every child in our care.
+              We offer comprehensive programs that nurture the mind, body, and spirit of every child
+              in our care.
             </p>
           </motion.div>
         </div>
@@ -118,10 +118,10 @@ const Programs = () => {
         />
         <div className="grid md:grid-cols-4 gap-6">
           {[
-            { time: "9:45 AM", title: "Arrival", desc: "Volunteers and students gather" },
-            { time: "10:00 AM", title: "Opening", desc: "Prayers and announcements" },
-            { time: "10:15 AM", title: "Learning", desc: "Academic sessions begin" },
-            { time: "12:30 PM", title: "Closing", desc: "Review and farewell" },
+            { time: '9:45 AM', title: 'Arrival', desc: 'Volunteers and students gather' },
+            { time: '10:00 AM', title: 'Opening', desc: 'Prayers and announcements' },
+            { time: '10:15 AM', title: 'Learning', desc: 'Academic sessions begin' },
+            { time: '12:30 PM', title: 'Closing', desc: 'Review and farewell' },
           ].map((step, index) => (
             <motion.div
               key={step.time}
