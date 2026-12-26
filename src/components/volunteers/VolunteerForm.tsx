@@ -39,53 +39,81 @@ const SUBJECT_OPTIONS = [
 
 const LANGUAGE_OPTIONS = ['English', 'Gujarati', 'Hindi', 'Others'];
 
+const BACKGROUND_OPTIONS = ['Science', 'Commerce', 'Others'] as const;
+
+function splitBackgroundValue(raw?: string | null): {
+  background: string;
+  otherBackground: string;
+} {
+  const value = (raw || '').trim();
+  if (!value) return { background: '', otherBackground: '' };
+  if (value.toLowerCase() === 'science') return { background: 'Science', otherBackground: '' };
+  if (value.toLowerCase() === 'commerce') return { background: 'Commerce', otherBackground: '' };
+  return { background: 'Others', otherBackground: value === 'Others' ? '' : value };
+}
+
 // Mirrors the backend Joi rules in src/validators/volunteers.validator.ts
 const PHONE_REGEX = /^[0-9]{10}$/;
 
-const volunteerSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Full name must be at least 2 characters')
-    .max(150, 'Full name must be under 150 characters'),
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Email is required')
-    .email('Enter a valid email address')
-    .max(150, 'Email must be under 150 characters'),
-  phone: z
-    .string()
-    .trim()
-    .min(1, 'Phone number is required')
-    .regex(PHONE_REGEX, 'Phone number must be exactly 10 digits'),
-  age: z
-    .number({ error: 'Age is required' })
-    .int('Age must be a whole number')
-    .min(1, 'Age must be at least 1')
-    .max(120, 'Age must be 120 or below'),
-  gender: z.string().trim().min(1, 'Gender is required'),
-  address: z
-    .string()
-    .trim()
-    .min(1, 'Address is required')
-    .max(500, 'Address must be under 500 characters'),
-  occupation: z
-    .string()
-    .trim()
-    .min(1, 'Occupation is required')
-    .max(150, 'Occupation must be under 150 characters'),
-  availability: z.string().min(1, 'Availability is required'),
-  status: z.enum(['pending', 'approved', 'rejected', 'inactive']),
-  skills: z.array(z.string()).min(1, 'Select at least one subject'),
-  preferred_languages: z.array(z.string()).min(1, 'Select at least one language'),
-});
+const volunteerSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Full name must be at least 2 characters')
+      .max(150, 'Full name must be under 150 characters'),
+    email: z
+      .string()
+      .trim()
+      .min(1, 'Email is required')
+      .email('Enter a valid email address')
+      .max(150, 'Email must be under 150 characters'),
+    phone: z
+      .string()
+      .trim()
+      .min(1, 'Phone number is required')
+      .regex(PHONE_REGEX, 'Phone number must be exactly 10 digits'),
+    age: z
+      .number({ error: 'Age is required' })
+      .int('Age must be a whole number')
+      .min(1, 'Age must be at least 1')
+      .max(120, 'Age must be 120 or below'),
+    gender: z.string().trim().min(1, 'Gender is required'),
+    address: z
+      .string()
+      .trim()
+      .min(1, 'Address is required')
+      .max(500, 'Address must be under 500 characters'),
+    background: z
+      .string()
+      .trim()
+      .min(1, 'Background is required')
+      .max(150, 'Background must be under 150 characters'),
+    otherBackground: z
+      .string()
+      .trim()
+      .max(150, 'Background must be under 150 characters')
+      .optional(),
+    availability: z.string().min(1, 'Availability is required'),
+    status: z.enum(['pending', 'approved', 'rejected', 'inactive']),
+    skills: z.array(z.string()).min(1, 'Select at least one subject'),
+    preferred_languages: z.array(z.string()).min(1, 'Select at least one language'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.background === 'Others' && !(data.otherBackground || '').trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['otherBackground'],
+        message: 'Please enter your background',
+      });
+    }
+  });
 
 type VolunteerFormErrors = Partial<Record<keyof z.infer<typeof volunteerSchema>, string>>;
 
 const TAB_FIELDS: Record<string, (keyof z.infer<typeof volunteerSchema>)[]> = {
   personal: ['name', 'email', 'phone', 'age', 'gender', 'address', 'status'],
-  professional: ['occupation', 'skills', 'preferred_languages', 'availability'],
+  professional: ['background', 'otherBackground', 'skills', 'preferred_languages', 'availability'],
   documents: [],
 };
 
@@ -97,7 +125,8 @@ export interface VolunteerFormData {
   address: string;
   age?: string | number | null;
   gender: string;
-  occupation: string;
+  background: string;
+  occupation?: string;
   skills: string[];
   preferred_languages: string[];
   availability: string;
@@ -115,6 +144,7 @@ export const emptyVolunteer: VolunteerFormData = {
   address: '',
   age: '',
   gender: '',
+  background: '',
   occupation: '',
   skills: [],
   preferred_languages: [],
@@ -141,6 +171,7 @@ export function VolunteerForm({
 }: VolunteerFormProps) {
   const { isAdmin } = useAuth();
   const [formData, setFormData] = useState<VolunteerFormData>(emptyVolunteer);
+  const [otherBackground, setOtherBackground] = useState('');
   const [uploading, setUploading] = useState(false);
   const [activeTab, setActiveTab] = useState('personal');
   const [editingDocIndex, setEditingDocIndex] = useState<number | null>(null);
@@ -159,6 +190,8 @@ export function VolunteerForm({
           return [];
         };
 
+        const parsedBg = splitBackgroundValue(initialData.background || initialData.occupation);
+
         setFormData({
           id: initialData.id,
           name: initialData.name || '',
@@ -167,6 +200,7 @@ export function VolunteerForm({
           address: initialData.address || '',
           age: initialData.age ? String(initialData.age) : '',
           gender: initialData.gender || '',
+          background: parsedBg.background,
           occupation: initialData.occupation || '',
           skills: parseArray(initialData.skills),
           preferred_languages: parseArray(initialData.preferred_languages),
@@ -175,8 +209,10 @@ export function VolunteerForm({
           documents: initialData.documents || [],
           attendance_count: 0,
         });
+        setOtherBackground(parsedBg.otherBackground);
       } else {
         setFormData(emptyVolunteer);
+        setOtherBackground('');
       }
       setActiveTab('personal');
       setErrors({});
@@ -198,7 +234,8 @@ export function VolunteerForm({
       age,
       gender: data.gender || '',
       address: (data.address || '').trim(),
-      occupation: (data.occupation || '').trim(),
+      background: (data.background || '').trim(),
+      otherBackground: otherBackground.trim(),
       availability: data.availability || '',
       status: data.status,
       skills: data.skills || [],
@@ -258,7 +295,7 @@ export function VolunteerForm({
   useEffect(() => {
     if (activeTab === 'professional') {
       setTimeout(() => {
-        document.getElementById('occupation')?.focus();
+        document.getElementById('background')?.focus();
       }, 50);
     }
   }, [activeTab]);
@@ -292,7 +329,13 @@ export function VolunteerForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateAll()) return;
-    await onSubmit(formData);
+    const resolvedBackground =
+      formData.background === 'Others' ? otherBackground.trim() : formData.background.trim();
+    await onSubmit({
+      ...formData,
+      background: resolvedBackground,
+      occupation: formData.occupation || resolvedBackground,
+    });
   };
 
   const handleDocumentUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -518,21 +561,74 @@ export function VolunteerForm({
             <TabsContent value="professional" className="space-y-4 pt-4">
               <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="occupation">
-                    Occupation <span className="text-destructive">*</span>
+                  <Label htmlFor="background">
+                    Background <span className="text-destructive">*</span>
                   </Label>
-                  <Input
-                    id="occupation"
-                    value={formData.occupation}
-                    onChange={(e) => handleInputChange('occupation', e.target.value)}
-                    className={cn(
-                      errors.occupation && 'border-destructive focus-visible:ring-destructive',
-                    )}
-                  />
-                  {errors.occupation && (
-                    <p className="text-sm text-destructive">{errors.occupation}</p>
+                  <Select
+                    value={formData.background}
+                    onValueChange={(value) => {
+                      setFormData((prev) => ({ ...prev, background: value }));
+                      if (value !== 'Others') {
+                        setOtherBackground('');
+                      }
+                      setErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.background;
+                        if (value !== 'Others') delete next.otherBackground;
+                        return next;
+                      });
+                    }}
+                  >
+                    <SelectTrigger
+                      id="background"
+                      className={cn(
+                        errors.background && 'border-destructive focus-visible:ring-destructive',
+                      )}
+                    >
+                      <SelectValue placeholder="Select background" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BACKGROUND_OPTIONS.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.background && (
+                    <p className="text-sm text-destructive">{errors.background}</p>
                   )}
                 </div>
+
+                {formData.background === 'Others' && (
+                  <div className="space-y-2">
+                    <Label htmlFor="otherBackground">
+                      Field <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="otherBackground"
+                      value={otherBackground}
+                      placeholder="Enter your background"
+                      onChange={(e) => {
+                        setOtherBackground(e.target.value);
+                        if (errors.otherBackground) {
+                          setErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.otherBackground;
+                            return next;
+                          });
+                        }
+                      }}
+                      className={cn(
+                        errors.otherBackground &&
+                          'border-destructive focus-visible:ring-destructive',
+                      )}
+                    />
+                    {errors.otherBackground && (
+                      <p className="text-sm text-destructive">{errors.otherBackground}</p>
+                    )}
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label>

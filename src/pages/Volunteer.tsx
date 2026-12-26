@@ -66,7 +66,8 @@ const Volunteer = () => {
     age: '',
     gender: '',
     address: '',
-    occupation: '',
+    background: '',
+    otherBackground: '',
     skills: [] as string[],
     languages: [] as string[],
     availability: '',
@@ -97,6 +98,20 @@ const Volunteer = () => {
       const trimmedName = formData.fullName.trim();
       const normalizedEmail = formData.email.trim().toLowerCase();
       const trimmedPhone = formData.phone.trim();
+      const resolvedBackground =
+        formData.background === 'Others'
+          ? formData.otherBackground.trim()
+          : formData.background.trim();
+
+      if (formData.background === 'Others' && !resolvedBackground) {
+        toast({
+          title: 'Field required',
+          description: 'Please enter your background.',
+          variant: 'destructive',
+        });
+        setIsSubmitting(false);
+        return;
+      }
 
       const application = await applicationsApi.create({
         full_name: trimmedName,
@@ -105,7 +120,7 @@ const Volunteer = () => {
         age: formData.age ? parseInt(formData.age) : null,
         gender: formData.gender || null,
         address: formData.address,
-        occupation: formData.occupation || null,
+        background: resolvedBackground || null,
         availability: formData.availability || null,
         motivation: formData.motivation || null,
         skills_subjects: skills_subjects.length ? skills_subjects : null,
@@ -121,7 +136,8 @@ const Volunteer = () => {
         age: formData.age ? parseInt(formData.age) : null,
         gender: formData.gender || null,
         address: formData.address,
-        occupation: formData.occupation || null,
+        background: resolvedBackground || null,
+        occupation: resolvedBackground || null,
         skills: skills_subjects.join(', '),
         languages: preferred_languages.join(', '),
         availability: formData.availability || null,
@@ -337,14 +353,43 @@ const Volunteer = () => {
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="occupation">Occupation</Label>
-                  <Input
-                    id="occupation"
-                    value={formData.occupation}
-                    onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
-                    placeholder="e.g., Student, IT Professional"
-                  />
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Background</Label>
+                    <Select
+                      value={formData.background}
+                      onValueChange={(value) =>
+                        setFormData({
+                          ...formData,
+                          background: value,
+                          otherBackground: value === 'Others' ? formData.otherBackground : '',
+                        })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select background" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Science">Science</SelectItem>
+                        <SelectItem value="Commerce">Commerce</SelectItem>
+                        <SelectItem value="Others">Others</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {formData.background === 'Others' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="otherBackground">Field *</Label>
+                      <Input
+                        id="otherBackground"
+                        value={formData.otherBackground}
+                        onChange={(e) =>
+                          setFormData({ ...formData, otherBackground: e.target.value })
+                        }
+                        placeholder="Enter your background"
+                        required
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-3">
                   <Label>Preferred Languages</Label>

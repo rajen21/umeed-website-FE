@@ -505,9 +505,11 @@ function ProfessionalTab({ volunteer }: { volunteer: Volunteer }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-3 bg-secondary/10 rounded-lg">
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                Occupation
+                Background
               </p>
-              <p className="font-semibold text-lg">{volunteer.occupation || 'N/A'}</p>
+              <p className="font-semibold text-lg">
+                {volunteer.background || volunteer.occupation || 'N/A'}
+              </p>
             </div>
             <div className="p-3 bg-secondary/10 rounded-lg">
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">

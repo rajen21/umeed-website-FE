@@ -136,7 +136,7 @@ export default function ProfilePage() {
           basicData.fullName = volData.name || basicData.fullName;
           basicData.phone = volData.phone || basicData.phone;
           basicData.location = volData.address || basicData.location;
-          basicData.bio = volData.occupation || basicData.bio;
+          basicData.bio = volData.background || volData.occupation || basicData.bio;
           basicData.volunteerId = volData.volunteer_id || '';
           basicData.avatarUrl = volData.profile_picture || basicData.avatarUrl;
 
@@ -148,6 +148,7 @@ export default function ProfilePage() {
             address: volData.address,
             age: volData.age,
             gender: volData.gender,
+            background: volData.background || volData.occupation || '',
             occupation: volData.occupation,
             skills: volData.skills || [],
             preferred_languages: volData.preferred_languages || [],
@@ -255,6 +256,7 @@ export default function ProfilePage() {
         address: rest.address,
         age: rest.age ? Number(rest.age) : null,
         gender: rest.gender,
+        background: rest.background,
         occupation: rest.occupation,
         skills: rest.skills,
         preferred_languages: rest.preferred_languages,
@@ -437,8 +439,10 @@ export default function ProfilePage() {
                     <p className="text-sm">{volunteerData.age || 'N/A'}</p>
                   </div>
                   <div className="sm:col-span-2">
-                    <Label className="text-muted-foreground text-sm">Occupation</Label>
-                    <p className="text-sm">{volunteerData.occupation || 'N/A'}</p>
+                    <Label className="text-muted-foreground text-sm">Background</Label>
+                    <p className="text-sm">
+                      {volunteerData.background || volunteerData.occupation || 'N/A'}
+                    </p>
                   </div>
                 </div>
                 <div>

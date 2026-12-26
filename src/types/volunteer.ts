@@ -10,6 +10,7 @@ export interface Volunteer {
   gender: string | null;
   address: string | null;
   occupation: string | null;
+  background?: string | null;
   skills: string[] | null;
   preferred_languages: string[] | null;
   availability: string | null;

@@ -41,6 +41,7 @@ type Application = {
   gender: string | null;
   address: string | null;
   occupation: string | null;
+  background?: string | null;
   availability: string | null;
   motivation: string | null;
   skills_subjects: string[] | null;
@@ -335,8 +336,10 @@ export default function ApplicationsPage() {
                   <p className="text-base">{selectedApp.address || 'N/A'}</p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-sm text-muted-foreground mb-1">Occupation</h4>
-                  <p className="text-base">{selectedApp.occupation || 'N/A'}</p>
+                  <h4 className="font-semibold text-sm text-muted-foreground mb-1">Background</h4>
+                  <p className="text-base">
+                    {selectedApp.background || selectedApp.occupation || 'N/A'}
+                  </p>
                 </div>
                 <div>
                   <h4 className="font-semibold text-sm text-muted-foreground mb-1">Availability</h4>

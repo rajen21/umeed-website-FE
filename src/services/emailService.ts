@@ -49,6 +49,7 @@ export interface ApplicationSheetPayload {
   gender?: string | null;
   address?: string;
   occupation?: string | null;
+  background?: string | null;
   skills?: string;
   languages?: string;
   availability?: string | null;
@@ -67,7 +68,8 @@ export const logApplicationToSheet = (data: ApplicationSheetPayload) =>
     age: data.age != null ? String(data.age) : '',
     gender: data.gender || '',
     address: data.address || '',
-    occupation: data.occupation || '',
+    occupation: data.occupation ?? data.background ?? '',
+    background: data.background || '',
     skills: data.skills || '',
     languages: data.languages || '',
     availability: data.availability || '',
