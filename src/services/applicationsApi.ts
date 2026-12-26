@@ -9,6 +9,7 @@ export interface Application {
   gender: string | null;
   address: string | null;
   occupation: string | null;
+  background?: string | null;
   availability: string | null;
   motivation: string | null;
   skills_subjects: string[] | null;
