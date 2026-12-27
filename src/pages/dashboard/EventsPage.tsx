@@ -31,7 +31,7 @@ import { Label } from '../../components/ui/label';
 import { Badge } from '../../components/ui/badge';
 import { useToast } from '../../hooks/use-toast';
 import { format } from 'date-fns';
-import { Plus, Trash2, Pencil } from 'lucide-react';
+import { Plus, Trash2, Pencil, Loader2 } from 'lucide-react';
 
 type EventRow = {
   id: string;
@@ -298,7 +298,12 @@ export default function EventsPage() {
                           )}
                         </TableCell>
                         <TableCell className="text-right space-x-1">
-                          <Button variant="ghost" size="icon" onClick={() => startEdit(event)}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => startEdit(event)}
+                            disabled={deleteMutation.isPending}
+                          >
                             <Pencil className="w-4 h-4" />
                           </Button>
                           <Button
@@ -306,6 +311,7 @@ export default function EventsPage() {
                             size="icon"
                             className="text-destructive"
                             onClick={() => deleteMutation.mutate(event.id)}
+                            disabled={deleteMutation.isPending}
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -326,7 +332,13 @@ export default function EventsPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <Dialog
+        open={isModalOpen}
+        onOpenChange={(open) => {
+          if (!open && (createMutation.isPending || updateMutation.isPending)) return;
+          setIsModalOpen(open);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Edit Event' : 'Add Event'}</DialogTitle>
@@ -407,10 +419,18 @@ export default function EventsPage() {
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+                disabled={createMutation.isPending || updateMutation.isPending}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                {(createMutation.isPending || updateMutation.isPending) && (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                )}
                 {isEditing ? 'Update' : 'Save'}
               </Button>
             </DialogFooter>

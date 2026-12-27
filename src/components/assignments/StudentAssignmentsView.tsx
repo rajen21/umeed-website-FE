@@ -317,6 +317,7 @@ export function StudentAssignmentsView({
                                     variant="ghost"
                                     size="icon"
                                     title="Edit Assignment"
+                                    disabled={updateMutation.isPending || deleteMutation.isPending}
                                     onClick={() => setAssignmentToEdit(assignment)}
                                   >
                                     <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
@@ -326,6 +327,7 @@ export function StudentAssignmentsView({
                                     size="icon"
                                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     title="Remove Assignment"
+                                    disabled={updateMutation.isPending || deleteMutation.isPending}
                                     onClick={() => setAssignmentToDelete(assignment)}
                                   >
                                     <Trash2 className="w-4 h-4" />

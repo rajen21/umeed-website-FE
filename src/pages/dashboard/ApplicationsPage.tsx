@@ -17,7 +17,7 @@ import { Button } from '../../components/ui/button';
 import { useToast } from '../../hooks/use-toast';
 import { format } from 'date-fns';
 import { Input } from '../../components/ui/input';
-import { Eye } from 'lucide-react';
+import { Eye, Loader2 } from 'lucide-react';
 import {
   getLoginLink,
   sendVolunteerEmail,
@@ -263,6 +263,7 @@ export default function ApplicationsPage() {
                               <Button
                                 size="sm"
                                 variant="outline"
+                                disabled={updateMutation.isPending}
                                 onClick={() =>
                                   updateMutation.mutate({ app: app, status: 'approved' })
                                 }
@@ -273,6 +274,7 @@ export default function ApplicationsPage() {
                                 size="sm"
                                 variant="ghost"
                                 className="text-destructive"
+                                disabled={updateMutation.isPending}
                                 onClick={() =>
                                   updateMutation.mutate({ app: app, status: 'rejected' })
                                 }
@@ -298,7 +300,10 @@ export default function ApplicationsPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={!!selectedApp} onOpenChange={(open) => !open && setSelectedApp(null)}>
+      <Dialog
+        open={!!selectedApp}
+        onOpenChange={(open) => !open && !updateMutation.isPending && setSelectedApp(null)}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Application Details</DialogTitle>
@@ -377,26 +382,42 @@ export default function ApplicationsPage() {
               </div>
 
               <div className="flex justify-end gap-3 mt-4 border-t pt-4">
-                <Button variant="outline" onClick={() => setSelectedApp(null)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedApp(null)}
+                  disabled={updateMutation.isPending}
+                >
                   Close
                 </Button>
                 {selectedApp.status === 'pending' && (
                   <>
                     <Button
                       variant="destructive"
-                      onClick={() => {
-                        updateMutation.mutate({ app: selectedApp, status: 'rejected' });
-                        setSelectedApp(null);
-                      }}
+                      disabled={updateMutation.isPending}
+                      onClick={() =>
+                        updateMutation.mutate(
+                          { app: selectedApp, status: 'rejected' },
+                          { onSuccess: () => setSelectedApp(null) },
+                        )
+                      }
                     >
+                      {updateMutation.isPending && (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      )}
                       Reject
                     </Button>
                     <Button
-                      onClick={() => {
-                        updateMutation.mutate({ app: selectedApp, status: 'approved' });
-                        setSelectedApp(null);
-                      }}
+                      disabled={updateMutation.isPending}
+                      onClick={() =>
+                        updateMutation.mutate(
+                          { app: selectedApp, status: 'approved' },
+                          { onSuccess: () => setSelectedApp(null) },
+                        )
+                      }
                     >
+                      {updateMutation.isPending && (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      )}
                       Approve
                     </Button>
                   </>

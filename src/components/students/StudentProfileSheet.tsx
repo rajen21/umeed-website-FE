@@ -19,6 +19,7 @@ import {
   Activity,
   Pencil,
   Trash2,
+  Loader2,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -61,6 +62,7 @@ export function StudentProfileSheet({
 }: StudentProfileSheetProps) {
   const queryClient = useQueryClient();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const { data: studentLocations = [] } = useQuery({
     queryKey: ['student-locations'],
@@ -71,13 +73,18 @@ export function StudentProfileSheet({
   if (!student) return null;
 
   const handleDelete = async (s: StudentExtended) => {
+    if (deleting) return;
+    setDeleting(true);
     try {
       await studentsApi.remove(s.id);
       await queryClient.invalidateQueries({ queryKey: ['students'] });
       toast.success('Student deleted successfully');
+      setShowDeleteAlert(false);
       onClose();
     } catch (error: any) {
       toast.error('Delete failed: ' + error.message);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -123,6 +130,7 @@ export function StudentProfileSheet({
                     variant="outline"
                     size="sm"
                     onClick={() => onEdit(student)}
+                    disabled={deleting}
                     className="flex-1 sm:flex-none"
                   >
                     <Pencil className="w-4 h-4 mr-2" /> Edit Profile
@@ -131,6 +139,7 @@ export function StudentProfileSheet({
                     variant="destructive"
                     size="sm"
                     onClick={() => setShowDeleteAlert(true)}
+                    disabled={deleting}
                     className="flex-1 sm:flex-none"
                   >
                     <Trash2 className="w-4 h-4 mr-2" /> Delete
@@ -177,7 +186,13 @@ export function StudentProfileSheet({
         </div>
       </SheetContent>
 
-      <AlertDialog open={showDeleteAlert} onOpenChange={setShowDeleteAlert}>
+      <AlertDialog
+        open={showDeleteAlert}
+        onOpenChange={(open) => {
+          if (!open && deleting) return;
+          setShowDeleteAlert(open);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -187,12 +202,23 @@ export function StudentProfileSheet({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => handleDelete(student)}
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete(student);
+              }}
+              disabled={deleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {deleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete'
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

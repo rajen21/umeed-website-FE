@@ -218,6 +218,7 @@ export function ImpactCardsEditor() {
   const [cards, setCards] = useState<ImpactCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
 
   useEffect(() => {
     getImpactCards()
@@ -246,6 +247,7 @@ export function ImpactCardsEditor() {
   };
 
   const handleImageUpload = async (index: number, file: File) => {
+    setUploadingIndex(index);
     try {
       const caption = `impact_${Date.now()}.${file.name.split('.').pop()}`;
       const uploaded = await mediaApi.upload(file, caption);
@@ -257,6 +259,8 @@ export function ImpactCardsEditor() {
         description: (err as Error).message,
         variant: 'destructive',
       });
+    } finally {
+      setUploadingIndex(null);
     }
   };
 
@@ -294,7 +298,7 @@ export function ImpactCardsEditor() {
             <Plus className="w-4 h-4 mr-2" />
             Add Card
           </Button>
-          <Button onClick={handleSave} disabled={saving}>
+          <Button onClick={handleSave} disabled={saving || uploadingIndex !== null}>
             <Save className="w-4 h-4 mr-2" />
             {saving ? 'Saving...' : 'Save All'}
           </Button>
@@ -339,8 +343,16 @@ export function ImpactCardsEditor() {
                       placeholder="Image URL"
                       className="flex-1"
                     />
-                    <label htmlFor={`impact-img-${index}`}>
-                      <Button variant="outline" size="icon" asChild>
+                    <label
+                      htmlFor={`impact-img-${index}`}
+                      className={uploadingIndex !== null ? 'pointer-events-none opacity-60' : ''}
+                    >
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        asChild
+                        disabled={uploadingIndex !== null}
+                      >
                         <span>
                           <Upload className="w-4 h-4" />
                         </span>
@@ -351,9 +363,11 @@ export function ImpactCardsEditor() {
                       type="file"
                       accept={IMAGE_UPLOAD_ACCEPT}
                       className="hidden"
+                      disabled={uploadingIndex !== null}
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) handleImageUpload(index, file);
+                        e.target.value = '';
                       }}
                     />
                   </div>

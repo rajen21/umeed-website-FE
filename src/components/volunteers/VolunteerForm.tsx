@@ -408,7 +408,13 @@ export function VolunteerForm({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && (isLoading || uploading)) return;
+        onClose();
+      }}
+    >
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{initialData?.id ? 'Edit Volunteer' : 'Add New Volunteer'}</DialogTitle>
@@ -770,9 +776,11 @@ export function VolunteerForm({
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
+                          type="button"
                           variant="ghost"
                           size="icon"
                           onClick={() => removeDocument(idx)}
+                          disabled={isLoading || uploading}
                           className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -791,7 +799,12 @@ export function VolunteerForm({
           </Tabs>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={isLoading || uploading}
+            >
               Cancel
             </Button>
             {activeTab === 'documents' ? (

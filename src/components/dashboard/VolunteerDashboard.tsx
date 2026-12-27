@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, CheckCircle, Clock, TrendingUp, ArrowRight, Award } from 'lucide-react';
+import { Calendar, CheckCircle, Clock, TrendingUp, ArrowRight, Award, Loader2 } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -30,10 +31,12 @@ export function VolunteerDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { volunteerId } = useAuth();
+  const [rsvpSubmitting, setRsvpSubmitting] = useState<'yes' | 'no' | 'maybe' | null>(null);
 
   const handleRsvp = async (sessionId: string, status: 'yes' | 'no' | 'maybe') => {
-    if (!volunteerId) return;
+    if (!volunteerId || rsvpSubmitting) return;
 
+    setRsvpSubmitting(status);
     try {
       await apiClient.post('/session_rsvps', {
         session_id: sessionId,
@@ -54,6 +57,8 @@ export function VolunteerDashboard() {
         description: 'Failed to update RSVP. Please try again.',
         variant: 'destructive',
       });
+    } finally {
+      setRsvpSubmitting(null);
     }
   };
 
@@ -123,24 +128,36 @@ export function VolunteerDashboard() {
                         size="sm"
                         variant={stats.nextSession.userRsvp === 'yes' ? 'default' : 'outline'}
                         className={`flex-1 ${stats.nextSession.userRsvp === 'yes' ? 'bg-green-600 hover:bg-green-700 text-white' : 'hover:bg-green-50 text-green-700 border-green-200'}`}
+                        disabled={rsvpSubmitting !== null}
                         onClick={() => handleRsvp(stats!.nextSession!.id, 'yes')}
                       >
+                        {rsvpSubmitting === 'yes' && (
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        )}
                         Yes
                       </Button>
                       <Button
                         size="sm"
                         variant={stats.nextSession.userRsvp === 'maybe' ? 'default' : 'outline'}
                         className={`flex-1 ${stats.nextSession.userRsvp === 'maybe' ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'hover:bg-amber-50 text-amber-700 border-amber-200'}`}
+                        disabled={rsvpSubmitting !== null}
                         onClick={() => handleRsvp(stats!.nextSession!.id, 'maybe')}
                       >
+                        {rsvpSubmitting === 'maybe' && (
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        )}
                         Maybe
                       </Button>
                       <Button
                         size="sm"
                         variant={stats.nextSession.userRsvp === 'no' ? 'default' : 'outline'}
                         className={`flex-1 ${stats.nextSession.userRsvp === 'no' ? 'bg-destructive hover:bg-destructive/90 text-white' : 'hover:bg-red-50 text-red-700 border-red-200'}`}
+                        disabled={rsvpSubmitting !== null}
                         onClick={() => handleRsvp(stats!.nextSession!.id, 'no')}
                       >
+                        {rsvpSubmitting === 'no' && (
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                        )}
                         No
                       </Button>
                     </div>

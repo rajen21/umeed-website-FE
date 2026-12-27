@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   Check,
   X,
+  Loader2,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -72,6 +73,7 @@ export function VolunteerProfileSheet({
   const { isSuperAdmin } = useAuth();
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [actionLoading, setActionLoading] = useState<'skip' | 'revert' | 'delete' | null>(null);
   const [cropDialogOpen, setCropDialogOpen] = useState(false);
   const [imageToCrop, setImageToCrop] = useState<string>('');
 
@@ -136,6 +138,8 @@ export function VolunteerProfileSheet({
   };
 
   const handleRevertToProbation = async () => {
+    if (actionLoading) return;
+    setActionLoading('revert');
     try {
       await volunteersApi.update(volunteer.id, { status: 'pending' } as any);
       await queryClient.invalidateQueries({ queryKey: ['volunteers'] });
@@ -143,10 +147,14 @@ export function VolunteerProfileSheet({
       onClose();
     } catch (error: any) {
       toast.error('Failed to update status: ' + error.message);
+    } finally {
+      setActionLoading(null);
     }
   };
 
   const handleSkipProbation = async () => {
+    if (actionLoading) return;
+    setActionLoading('skip');
     try {
       const updateData: any = { status: 'approved' };
 
@@ -176,17 +184,24 @@ export function VolunteerProfileSheet({
       onClose();
     } catch (error: any) {
       toast.error('Failed to skip probation: ' + error.message);
+    } finally {
+      setActionLoading(null);
     }
   };
 
   const handleDelete = async () => {
+    if (actionLoading) return;
+    setActionLoading('delete');
     try {
       await volunteersApi.remove(volunteer.id);
       await queryClient.invalidateQueries({ queryKey: ['volunteers'] });
       toast.success('Volunteer deleted successfully');
+      setShowDeleteAlert(false);
       onClose();
     } catch (error: any) {
       toast.error('Delete failed: ' + error.message);
+    } finally {
+      setActionLoading(null);
     }
   };
 
@@ -215,10 +230,18 @@ export function VolunteerProfileSheet({
                     {isSuperAdmin && (
                       <label
                         htmlFor="admin-avatar-upload"
-                        className="absolute bottom-0 right-0 p-1.5 bg-primary text-primary-foreground rounded-full cursor-pointer hover:bg-primary/90 transition shadow-md ring-2 ring-background flex items-center justify-center transform hover:scale-105"
+                        className={`absolute bottom-0 right-0 p-1.5 bg-primary text-primary-foreground rounded-full transition shadow-md ring-2 ring-background flex items-center justify-center ${
+                          uploadingAvatar
+                            ? 'opacity-60 cursor-not-allowed pointer-events-none'
+                            : 'cursor-pointer hover:bg-primary/90 transform hover:scale-105'
+                        }`}
                         title="Upload Photo (Super Admin)"
                       >
-                        <Pencil className="w-3 h-3" />
+                        {uploadingAvatar ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Pencil className="w-3 h-3" />
+                        )}
                         <input
                           id="admin-avatar-upload"
                           type="file"
@@ -276,10 +299,15 @@ export function VolunteerProfileSheet({
                         variant="secondary"
                         size="sm"
                         onClick={handleSkipProbation}
+                        disabled={actionLoading !== null || uploadingAvatar}
                         className="h-8 px-3 bg-green-100 text-green-700 hover:bg-green-200 border border-green-200"
                         title="Skip Probation"
                       >
-                        <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                        {actionLoading === 'skip' ? (
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                        )}
                         Skip
                       </Button>
                     )}
@@ -288,10 +316,15 @@ export function VolunteerProfileSheet({
                         variant="secondary"
                         size="sm"
                         onClick={handleRevertToProbation}
+                        disabled={actionLoading !== null || uploadingAvatar}
                         className="h-8 px-3 text-amber-700 bg-amber-100 hover:bg-amber-200 border border-amber-200"
                         title="Revert to Probation"
                       >
-                        <RotateCcw className="w-4 h-4 mr-1.5" />
+                        {actionLoading === 'revert' ? (
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                        ) : (
+                          <RotateCcw className="w-4 h-4 mr-1.5" />
+                        )}
                         Revert
                       </Button>
                     )}
@@ -299,6 +332,7 @@ export function VolunteerProfileSheet({
                       variant="ghost"
                       size="icon"
                       onClick={() => onEdit(volunteer)}
+                      disabled={actionLoading !== null || uploadingAvatar}
                       title="Edit Profile"
                       className="h-8 w-8"
                     >
@@ -308,6 +342,7 @@ export function VolunteerProfileSheet({
                       variant="ghost"
                       size="icon"
                       onClick={() => setShowDeleteAlert(true)}
+                      disabled={actionLoading !== null || uploadingAvatar}
                       title="Delete Volunteer"
                       className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                     >
@@ -364,7 +399,13 @@ export function VolunteerProfileSheet({
           </div>
         </SheetContent>
 
-        <AlertDialog open={showDeleteAlert} onOpenChange={setShowDeleteAlert}>
+        <AlertDialog
+          open={showDeleteAlert}
+          onOpenChange={(open) => {
+            if (!open && actionLoading === 'delete') return;
+            setShowDeleteAlert(open);
+          }}
+        >
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -374,12 +415,23 @@ export function VolunteerProfileSheet({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={actionLoading === 'delete'}>Cancel</AlertDialogCancel>
               <AlertDialogAction
-                onClick={handleDelete}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleDelete();
+                }}
+                disabled={actionLoading === 'delete'}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
-                Delete
+                {actionLoading === 'delete' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  'Delete'
+                )}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
