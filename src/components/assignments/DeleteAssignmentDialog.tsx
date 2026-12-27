@@ -29,7 +29,13 @@ export function DeleteAssignmentDialog({
   onConfirm,
 }: DeleteAssignmentDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && isDeleting) return;
+        onOpenChange(nextOpen);
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Remove Assignment</AlertDialogTitle>

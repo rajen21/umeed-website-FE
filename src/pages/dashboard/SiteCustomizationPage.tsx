@@ -201,6 +201,7 @@ export default function SiteCustomizationPage() {
   const { toast } = useToast();
   const [localValues, setLocalValues] = useState<Record<string, Record<string, string>>>({});
   const [saving, setSaving] = useState(false);
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('hero');
 
   // Restrict access to admins and super admins only
@@ -244,6 +245,8 @@ export default function SiteCustomizationPage() {
   };
 
   const handleImageUpload = async (sectionId: string, key: string, file: File) => {
+    const fieldId = `${sectionId}.${key}`;
+    setUploadingField(fieldId);
     try {
       const caption = `${sectionId}_${key}_${Date.now()}.${file.name.split('.').pop()}`;
       const uploaded = await mediaApi.upload(file, caption);
@@ -255,6 +258,8 @@ export default function SiteCustomizationPage() {
         description: (err as Error).message,
         variant: 'destructive',
       });
+    } finally {
+      setUploadingField(null);
     }
   };
 
@@ -392,8 +397,18 @@ export default function SiteCustomizationPage() {
                               placeholder="Image URL or upload below"
                               className="flex-1"
                             />
-                            <label htmlFor={`${section.id}-${field.key}-upload`}>
-                              <Button variant="outline" size="icon" asChild>
+                            <label
+                              htmlFor={`${section.id}-${field.key}-upload`}
+                              className={
+                                uploadingField !== null ? 'pointer-events-none opacity-60' : ''
+                              }
+                            >
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                asChild
+                                disabled={uploadingField !== null}
+                              >
                                 <span>
                                   <Upload className="w-4 h-4" />
                                 </span>
@@ -404,9 +419,11 @@ export default function SiteCustomizationPage() {
                               type="file"
                               accept={IMAGE_UPLOAD_ACCEPT}
                               className="hidden"
+                              disabled={uploadingField !== null}
                               onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) handleImageUpload(section.id, field.key, file);
+                                e.target.value = '';
                               }}
                             />
                           </div>
@@ -429,7 +446,10 @@ export default function SiteCustomizationPage() {
                 </div>
 
                 <div className="flex justify-end pt-4 border-t">
-                  <Button onClick={() => handleSaveSection(section.id)} disabled={saving}>
+                  <Button
+                    onClick={() => handleSaveSection(section.id)}
+                    disabled={saving || uploadingField !== null}
+                  >
                     <Save className="w-4 h-4 mr-2" />
                     {saving ? 'Saving...' : 'Save Changes'}
                   </Button>

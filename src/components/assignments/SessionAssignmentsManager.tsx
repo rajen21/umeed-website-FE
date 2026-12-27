@@ -554,6 +554,7 @@ export function SessionAssignmentsManager({
                                     variant="ghost"
                                     size="icon"
                                     title="Edit Assignment"
+                                    disabled={updateMutation.isPending || deleteMutation.isPending}
                                     onClick={() => setAssignmentToEdit(assignment)}
                                   >
                                     <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
@@ -563,6 +564,7 @@ export function SessionAssignmentsManager({
                                     size="icon"
                                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
                                     title="Remove Assignment"
+                                    disabled={updateMutation.isPending || deleteMutation.isPending}
                                     onClick={() => setAssignmentToDelete(assignment)}
                                   >
                                     <Trash2 className="w-4 h-4" />
@@ -583,7 +585,13 @@ export function SessionAssignmentsManager({
       </Card>
 
       {/* Create Assignment Dialog */}
-      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+      <Dialog
+        open={isCreateOpen}
+        onOpenChange={(open) => {
+          if (!open && createMutation.isPending) return;
+          setIsCreateOpen(open);
+        }}
+      >
         <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>

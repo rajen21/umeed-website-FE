@@ -69,6 +69,7 @@ export default function VolunteersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedVolunteer, setSelectedVolunteer] = useState<Volunteer | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Reset back to page 1 whenever the search term or tab filter changes
   useEffect(() => {
@@ -229,72 +230,78 @@ export default function VolunteersPage() {
   };
 
   const handleFormSubmit = async (data: VolunteerFormData) => {
-    const { id, attendance_count, ...rest } = data;
-    const payload = { ...rest };
-    if (payload.email) payload.email = payload.email.trim().toLowerCase();
-    if (payload.name) payload.name = payload.name.trim();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const { id, attendance_count, ...rest } = data;
+      const payload = { ...rest };
+      if (payload.email) payload.email = payload.email.trim().toLowerCase();
+      if (payload.name) payload.name = payload.name.trim();
 
-    // delete payload.attendance_count;
-    console.log(attendance_count);
+      // delete payload.attendance_count;
+      console.log(attendance_count);
 
-    // Ensure numeric fields
-    if (typeof payload.age === 'string' && payload.age.trim() === '') delete payload.age;
-    else if (payload.age) payload.age = Number(payload.age);
+      // Ensure numeric fields
+      if (typeof payload.age === 'string' && payload.age.trim() === '') delete payload.age;
+      else if (payload.age) payload.age = Number(payload.age);
 
-    if (id) {
-      await updateMutation.mutateAsync({ ...payload, id });
-    } else {
-      // 1. Create local auth user
-      let createdUserId = null;
-      try {
-        const authData = await authService.register(payload.email, 'umeed@123', payload.name);
+      if (id) {
+        await updateMutation.mutateAsync({ ...payload, id });
+      } else {
+        // 1. Create local auth user
+        let createdUserId = null;
+        try {
+          const authData = await authService.register(payload.email, 'umeed@123', payload.name);
 
-        console.log('Auth User Created Successfully:', authData?.user?.id);
-        createdUserId = authData?.user?.id;
-      } catch (error) {
-        const err = error as CustomError;
-        console.error('Failed to create auth user:', err);
-        toast({
-          title: 'Authentication Account Failed',
-          description: 'Could not create login account: ' + (err.message || 'Unknown error'),
-          variant: 'destructive',
-        });
-        // CRITICAL: Stop execution. Do not create profile if auth fails.
-        return;
+          console.log('Auth User Created Successfully:', authData?.user?.id);
+          createdUserId = authData?.user?.id;
+        } catch (error) {
+          const err = error as CustomError;
+          console.error('Failed to create auth user:', err);
+          toast({
+            title: 'Authentication Account Failed',
+            description: 'Could not create login account: ' + (err.message || 'Unknown error'),
+            variant: 'destructive',
+          });
+          // CRITICAL: Stop execution. Do not create profile if auth fails.
+          return;
+        }
+
+        // 2. Generate Volunteer ID
+        let maxSeq = 0;
+        if (volunteers) {
+          volunteers.forEach((v: Volunteer) => {
+            if (v.volunteer_id) {
+              const seq = getVolunteerSequentialNumber(v.volunteer_id);
+              if (seq > maxSeq) maxSeq = seq;
+            }
+          });
+        }
+        const newVolunteerId = generateVolunteerId(maxSeq);
+
+        // 3. Create Volunteer Record with user_id and volunteer_id
+        const finalPayload = { ...payload, user_id: createdUserId, volunteer_id: newVolunteerId };
+        await createMutation.mutateAsync(finalPayload);
+
+        // 3. Send welcome email
+        try {
+          const loginLink = getLoginLink();
+          // await sendApprovalEmail(payload.email, payload.name, loginLink);
+          await sendVolunteerEmail({
+            loginLink,
+            tempPassword: 'umeed@123',
+            toEmail: payload.email,
+            toName: payload.name,
+          });
+          toast({ title: 'Volunteer account created & email sent' });
+        } catch (emailError) {
+          console.error('Failed to send email', emailError);
+        }
       }
-
-      // 2. Generate Volunteer ID
-      let maxSeq = 0;
-      if (volunteers) {
-        volunteers.forEach((v: Volunteer) => {
-          if (v.volunteer_id) {
-            const seq = getVolunteerSequentialNumber(v.volunteer_id);
-            if (seq > maxSeq) maxSeq = seq;
-          }
-        });
-      }
-      const newVolunteerId = generateVolunteerId(maxSeq);
-
-      // 3. Create Volunteer Record with user_id and volunteer_id
-      const finalPayload = { ...payload, user_id: createdUserId, volunteer_id: newVolunteerId };
-      await createMutation.mutateAsync(finalPayload);
-
-      // 3. Send welcome email
-      try {
-        const loginLink = getLoginLink();
-        // await sendApprovalEmail(payload.email, payload.name, loginLink);
-        await sendVolunteerEmail({
-          loginLink,
-          tempPassword: 'umeed@123',
-          toEmail: payload.email,
-          toName: payload.name,
-        });
-        toast({ title: 'Volunteer account created & email sent' });
-      } catch (emailError) {
-        console.error('Failed to send email', emailError);
-      }
+      setIsModalOpen(false);
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsModalOpen(false);
   };
 
   return (
@@ -595,6 +602,7 @@ export default function VolunteersPage() {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleFormSubmit}
         initialData={selectedVolunteer}
+        isLoading={isSubmitting || createMutation.isPending || updateMutation.isPending}
       />
 
       {/* View Details Drawer */}

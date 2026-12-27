@@ -317,7 +317,11 @@ export default function ProfilePage() {
 
             <label
               htmlFor="avatar-upload"
-              className="absolute bottom-0 right-0 p-2 bg-primary text-primary-foreground rounded-full cursor-pointer hover:bg-primary/90 transition shadow-lg ring-2 ring-background flex items-center justify-center"
+              className={`absolute bottom-0 right-0 p-2 bg-primary text-primary-foreground rounded-full transition shadow-lg ring-2 ring-background flex items-center justify-center ${
+                uploadingAvatar
+                  ? 'opacity-60 cursor-not-allowed pointer-events-none'
+                  : 'cursor-pointer hover:bg-primary/90'
+              }`}
             >
               {uploadingAvatar ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -610,7 +614,13 @@ export default function ProfilePage() {
       />
 
       {/* Change Password Dialog */}
-      <Dialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen}>
+      <Dialog
+        open={changePasswordOpen}
+        onOpenChange={(open) => {
+          if (!open && passwordLoading) return;
+          setChangePasswordOpen(open);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Change Password</DialogTitle>
@@ -648,7 +658,12 @@ export default function ProfilePage() {
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setChangePasswordOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setChangePasswordOpen(false)}
+                disabled={passwordLoading}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={passwordLoading}>

@@ -30,7 +30,7 @@ import { Label } from '../../components/ui/label';
 import { Badge } from '../../components/ui/badge';
 import { useToast } from '../../hooks/use-toast';
 import { format } from 'date-fns';
-import { Plus, Trash2, Edit, Search } from 'lucide-react';
+import { Plus, Trash2, Edit, Search, Loader2 } from 'lucide-react';
 import { Input } from '../../components/ui/input';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -231,6 +231,7 @@ export default function NoticesPage() {
                                 size="icon"
                                 className="h-8 w-8 text-muted-foreground hover:text-foreground"
                                 onClick={() => handleEdit(notice)}
+                                disabled={deleteMutation.isPending}
                               >
                                 <Edit className="w-4 h-4" />
                               </Button>
@@ -239,6 +240,7 @@ export default function NoticesPage() {
                                 size="icon"
                                 className="h-8 w-8 text-muted-foreground hover:text-destructive"
                                 onClick={() => deleteMutation.mutate(notice.id)}
+                                disabled={deleteMutation.isPending}
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
@@ -272,6 +274,7 @@ export default function NoticesPage() {
       <Dialog
         open={isModalOpen}
         onOpenChange={(open) => {
+          if (!open && saveMutation.isPending) return;
           if (!open) resetForm();
           setIsModalOpen(open);
         }}
@@ -400,10 +403,16 @@ export default function NoticesPage() {
               </div>
             )}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+                disabled={saveMutation.isPending}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={saveMutation.isPending}>
+                {saveMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 {formData.id ? 'Update' : 'Publish'}
               </Button>
             </DialogFooter>

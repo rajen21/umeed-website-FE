@@ -34,6 +34,7 @@ export default function SettingsPage() {
   const [startPage, setStartPage] = useState('dashboard');
   const [tableDensity, setTableDensity] = useState('comfortable');
   const [exporting, setExporting] = useState<string | null>(null);
+  const [updatingPref, setUpdatingPref] = useState<string | null>(null);
 
   useEffect(() => {
     if (user?.preferences) {
@@ -47,6 +48,7 @@ export default function SettingsPage() {
     if (key === 'startPage') setStartPage(value);
     if (key === 'tableDensity') setTableDensity(value);
 
+    setUpdatingPref(key);
     try {
       await dispatch(
         updateUserThunk({
@@ -58,6 +60,8 @@ export default function SettingsPage() {
       console.error(error);
 
       toast({ title: 'Failed to save', variant: 'destructive' });
+    } finally {
+      setUpdatingPref(null);
     }
   };
 
@@ -130,6 +134,7 @@ export default function SettingsPage() {
               <Select
                 value={tableDensity}
                 onValueChange={(v) => handlePreferenceUpdate('tableDensity', v)}
+                disabled={updatingPref !== null}
               >
                 <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="Select density" />
@@ -163,6 +168,7 @@ export default function SettingsPage() {
               <Select
                 value={startPage}
                 onValueChange={(v) => handlePreferenceUpdate('startPage', v)}
+                disabled={updatingPref !== null}
               >
                 <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="Select page" />
@@ -190,20 +196,24 @@ export default function SettingsPage() {
                 variant="outline"
                 className="h-24 flex flex-col gap-2"
                 onClick={() => handleExport('excel')}
-                disabled={exporting === 'excel'}
+                disabled={exporting !== null}
               >
                 <FileSpreadsheet className="w-8 h-8 text-green-600" />
-                <span className="font-medium">Export Data (Excel)</span>
+                <span className="font-medium">
+                  {exporting === 'excel' ? 'Exporting Excel...' : 'Export Data (Excel)'}
+                </span>
                 <span className="text-xs text-muted-foreground">Volunteers, Students, Apps</span>
               </Button>
               <Button
                 variant="outline"
                 className="h-24 flex flex-col gap-2"
                 onClick={() => handleExport('pdf')}
-                disabled={exporting === 'pdf'}
+                disabled={exporting !== null}
               >
                 <FileText className="w-8 h-8 text-red-500" />
-                <span className="font-medium">Export Report (PDF)</span>
+                <span className="font-medium">
+                  {exporting === 'pdf' ? 'Exporting PDF...' : 'Export Report (PDF)'}
+                </span>
                 <span className="text-xs text-muted-foreground">Summary & Tables</span>
               </Button>
             </div>

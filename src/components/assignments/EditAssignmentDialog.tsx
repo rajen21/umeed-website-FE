@@ -72,7 +72,13 @@ export function EditAssignmentDialog({
   };
 
   return (
-    <Dialog open={!!assignment} onOpenChange={onOpenChange}>
+    <Dialog
+      open={!!assignment}
+      onOpenChange={(open) => {
+        if (!open && isSaving) return;
+        onOpenChange(open);
+      }}
+    >
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Edit Assignment</DialogTitle>

@@ -25,7 +25,7 @@ import { Label } from '../../components/ui/label';
 import { Switch } from '../../components/ui/switch';
 import { useToast } from '../../hooks/use-toast';
 import { format } from 'date-fns';
-import { CalendarPlus, Trash2, Edit } from 'lucide-react';
+import { CalendarPlus, Trash2, Edit, Loader2 } from 'lucide-react';
 import type { Session } from '../../types/session';
 
 const emptySession: Partial<Session> = {
@@ -208,7 +208,12 @@ export default function SessionsPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => handleEdit(session)}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEdit(session)}
+                              disabled={deleteMutation.isPending}
+                            >
                               <Edit className="w-4 h-4 text-muted-foreground hover:text-foreground" />
                             </Button>
                             <Button
@@ -244,6 +249,7 @@ export default function SessionsPage() {
       <Dialog
         open={isModalOpen}
         onOpenChange={(open) => {
+          if (!open && saveMutation.isPending) return;
           if (!open) resetForm();
           setIsModalOpen(open);
         }}
@@ -329,10 +335,16 @@ export default function SessionsPage() {
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+                disabled={saveMutation.isPending}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={saveMutation.isPending}>
+                {saveMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 {formData.id ? 'Update' : 'Create'}
               </Button>
             </DialogFooter>
