@@ -50,6 +50,7 @@ import {
 } from './AssignmentCells';
 import { DeleteAssignmentDialog } from './DeleteAssignmentDialog';
 import { EditAssignmentDialog } from './EditAssignmentDialog';
+import { StarRating } from './StarRating';
 
 export type StudentWithId = Student & { id: string; image_url?: string };
 
@@ -61,6 +62,7 @@ interface SessionAssignmentsManagerProps {
   volunteers: Volunteer[];
   students: StudentWithId[];
   isAdmin: boolean;
+  currentVolunteerId: string | null;
 }
 
 /** Manage volunteer-to-student assignments for a selected session. */
@@ -72,6 +74,7 @@ export function SessionAssignmentsManager({
   volunteers,
   students,
   isAdmin,
+  currentVolunteerId,
 }: SessionAssignmentsManagerProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -84,6 +87,7 @@ export function SessionAssignmentsManager({
   const [formSubject, setFormSubject] = useState('');
   const [formTopic, setFormTopic] = useState('');
   const [formStatus, setFormStatus] = useState('assigned');
+  const [formRating, setFormRating] = useState<number | null>(null);
   const [formNotes, setFormNotes] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
   const [assignmentToEdit, setAssignmentToEdit] = useState<SessionAssignment | null>(null);
@@ -125,6 +129,16 @@ export function SessionAssignmentsManager({
       ),
     [volunteers],
   );
+
+  const canAssign = isAdmin || !!currentVolunteerId;
+  const canManageAssignment = (assignment: SessionAssignment) =>
+    isAdmin || (!!currentVolunteerId && assignment.volunteer_id === currentVolunteerId);
+
+  const modalVolunteers = useMemo(() => {
+    if (isAdmin) return sortedVolunteers;
+    if (!currentVolunteerId) return [];
+    return sortedVolunteers.filter((v) => v.id === currentVolunteerId);
+  }, [isAdmin, sortedVolunteers, currentVolunteerId]);
 
   const sortedStudents = useMemo(() => sortByName(students, (s) => s.full_name), [students]);
 
@@ -199,14 +213,16 @@ export function SessionAssignmentsManager({
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!formSessionId || !formVolunteerId || !formStudentIds.length) {
+      const targetVolunteerId = isAdmin ? formVolunteerId : currentVolunteerId || '';
+      if (!formSessionId || !targetVolunteerId || !formStudentIds.length) {
         throw new Error('Please select a session, a volunteer, and at least one student.');
       }
-      return createAssignmentsForVolunteer(formSessionId, formVolunteerId, formStudentIds, {
+      return createAssignmentsForVolunteer(formSessionId, targetVolunteerId, formStudentIds, {
         subject: formSubject.trim() || undefined,
         topic: formTopic.trim() || undefined,
         notes: formNotes.trim() || undefined,
         status: formStatus || 'assigned',
+        rating: formRating,
       });
     },
     onSuccess: ({ created, skipped, failed }) => {
@@ -214,6 +230,7 @@ export function SessionAssignmentsManager({
         queryKey: ['session-assignments', formSessionId],
       });
       queryClient.invalidateQueries({ queryKey: ['student-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignment-progress'] });
       queryClient.invalidateQueries({
         queryKey: ['student-attendance-history'],
       });
@@ -258,6 +275,7 @@ export function SessionAssignmentsManager({
         setFormSubject('');
         setFormTopic('');
         setFormStatus('assigned');
+        setFormRating(null);
         setFormNotes('');
         setStudentSearch('');
       }
@@ -279,6 +297,7 @@ export function SessionAssignmentsManager({
         queryKey: ['session-assignments', selectedSessionId],
       });
       queryClient.invalidateQueries({ queryKey: ['student-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignment-progress'] });
       queryClient.invalidateQueries({
         queryKey: ['student-attendance-history'],
       });
@@ -301,6 +320,7 @@ export function SessionAssignmentsManager({
         queryKey: ['session-assignments', selectedSessionId],
       });
       queryClient.invalidateQueries({ queryKey: ['student-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignment-progress'] });
       queryClient.invalidateQueries({
         queryKey: ['student-attendance-history'],
       });
@@ -318,11 +338,12 @@ export function SessionAssignmentsManager({
 
   const openCreateModal = () => {
     setFormSessionId(selectedSessionId);
-    setFormVolunteerId('');
+    setFormVolunteerId(isAdmin ? '' : currentVolunteerId || '');
     setFormStudentIds([]);
     setFormSubject('');
     setFormTopic('');
     setFormStatus('assigned');
+    setFormRating(null);
     setFormNotes('');
     setStudentSearch('');
     setIsCreateOpen(true);
@@ -366,14 +387,14 @@ export function SessionAssignmentsManager({
           </div>
         </div>
 
-        {isAdmin && (
+        {canAssign && (
           <Button
             onClick={openCreateModal}
             disabled={!selectedSessionId}
             className="w-full md:w-auto gap-2"
           >
             <UserPlus className="w-4 h-4" />
-            Assign Volunteer
+            {isAdmin ? 'Assign Volunteer' : 'Assign Students'}
           </Button>
         )}
       </div>
@@ -409,15 +430,16 @@ export function SessionAssignmentsManager({
                     <TableHead>Assigned Student</TableHead>
                     <TableHead className="hidden lg:table-cell">Subject &amp; Topic</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Rating</TableHead>
                     <TableHead className="hidden md:table-cell">Assigned On</TableHead>
-                    {isAdmin && <TableHead className="text-right">Actions</TableHead>}
+                    {canAssign && <TableHead className="text-right">Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {assignmentsLoading ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 6 : 5}
+                        colSpan={canAssign ? 7 : 6}
                         className="text-center py-8 text-muted-foreground animate-pulse"
                       >
                         Loading assignments...
@@ -426,7 +448,7 @@ export function SessionAssignmentsManager({
                   ) : !selectedSessionId ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 6 : 5}
+                        colSpan={canAssign ? 7 : 6}
                         className="text-center py-8 text-muted-foreground"
                       >
                         Select a session to view assignments.
@@ -435,7 +457,7 @@ export function SessionAssignmentsManager({
                   ) : filteredAssignments.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 6 : 5}
+                        colSpan={canAssign ? 7 : 6}
                         className="text-center py-10 text-muted-foreground"
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
@@ -446,7 +468,9 @@ export function SessionAssignmentsManager({
                               ? 'Try adjusting your search query.'
                               : isAdmin
                                 ? 'Click "Assign Volunteer" to pair a volunteer with a student for this session.'
-                                : 'No volunteers have been assigned to students for this session yet.'}
+                                : canAssign
+                                  ? 'Click "Assign Students" to assign students to yourself for this session.'
+                                  : 'No volunteers have been assigned to students for this session yet.'}
                           </p>
                         </div>
                       </TableCell>
@@ -503,31 +527,48 @@ export function SessionAssignmentsManager({
                             <AssignmentStatusBadge status={assignment.status} />
                           </TableCell>
 
+                          <TableCell>
+                            <StarRating
+                              value={assignment.rating ?? null}
+                              readonly={!canManageAssignment(assignment)}
+                              disabled={updateMutation.isPending}
+                              size="sm"
+                              onChange={(rating) =>
+                                updateMutation.mutate({
+                                  id: assignment.id,
+                                  payload: { rating },
+                                })
+                              }
+                            />
+                          </TableCell>
+
                           <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                             {formatAssignedDate(assignment.created_at)}
                           </TableCell>
 
-                          {isAdmin && (
+                          {canAssign && (
                             <TableCell className="text-right">
-                              <div className="flex items-center justify-end gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  title="Edit Assignment"
-                                  onClick={() => setAssignmentToEdit(assignment)}
-                                >
-                                  <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                                  title="Remove Assignment"
-                                  onClick={() => setAssignmentToDelete(assignment)}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
+                              {canManageAssignment(assignment) && (
+                                <div className="flex items-center justify-end gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    title="Edit Assignment"
+                                    onClick={() => setAssignmentToEdit(assignment)}
+                                  >
+                                    <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                    title="Remove Assignment"
+                                    onClick={() => setAssignmentToDelete(assignment)}
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              )}
                             </TableCell>
                           )}
                         </TableRow>
@@ -545,9 +586,13 @@ export function SessionAssignmentsManager({
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
         <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Assign Volunteer to Students</DialogTitle>
+            <DialogTitle>
+              {isAdmin ? 'Assign Volunteer to Students' : 'Assign Students to Yourself'}
+            </DialogTitle>
             <DialogDescription>
-              Pair one volunteer mentor with one or more students for a learning session.
+              {isAdmin
+                ? 'Pair one volunteer mentor with one or more students for a learning session.'
+                : 'Select one or more students to mentor during this learning session.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -576,19 +621,32 @@ export function SessionAssignmentsManager({
 
             <div className="space-y-2">
               <Label htmlFor="assignment-volunteer">Volunteer *</Label>
-              <Select value={formVolunteerId} onValueChange={handleModalVolunteerChange}>
+              <Select
+                value={isAdmin ? formVolunteerId : currentVolunteerId || formVolunteerId}
+                onValueChange={handleModalVolunteerChange}
+                disabled={!isAdmin}
+              >
                 <SelectTrigger id="assignment-volunteer">
                   <SelectValue placeholder="Select a volunteer" />
                 </SelectTrigger>
                 <SelectContent>
-                  {sortedVolunteers.map((volunteer) => (
-                    <SelectItem key={volunteer.id} value={volunteer.id}>
-                      {volunteer.name || volunteer.full_name}
-                      {volunteer.volunteer_id ? ` (${volunteer.volunteer_id})` : ''}
-                    </SelectItem>
-                  ))}
+                  {modalVolunteers.length > 0 ? (
+                    modalVolunteers.map((volunteer) => (
+                      <SelectItem key={volunteer.id} value={volunteer.id}>
+                        {volunteer.name || volunteer.full_name}
+                        {volunteer.volunteer_id ? ` (${volunteer.volunteer_id})` : ''}
+                      </SelectItem>
+                    ))
+                  ) : !isAdmin && currentVolunteerId ? (
+                    <SelectItem value={currentVolunteerId}>Yourself</SelectItem>
+                  ) : null}
                 </SelectContent>
               </Select>
+              {!isAdmin && (
+                <p className="text-xs text-muted-foreground">
+                  You can only assign students to yourself.
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -730,6 +788,13 @@ export function SessionAssignmentsManager({
             </div>
 
             <div className="space-y-2">
+              <Label>Student Rating (out of 5)</Label>
+              <div className="flex items-center justify-between rounded-md border border-input bg-background px-3 py-2">
+                <StarRating value={formRating} onChange={setFormRating} showValue />
+              </div>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="assignment-notes">Notes</Label>
               <Textarea
                 id="assignment-notes"
@@ -779,6 +844,7 @@ export function SessionAssignmentsManager({
         assignment={assignmentToEdit}
         studentName={assignmentToEdit ? getStudentName(assignmentToEdit) : 'this student'}
         volunteers={sortedVolunteers}
+        isAdmin={isAdmin}
         isSaving={updateMutation.isPending}
         onOpenChange={(open) => {
           if (!open) setAssignmentToEdit(null);

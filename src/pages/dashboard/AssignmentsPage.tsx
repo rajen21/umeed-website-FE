@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, GraduationCap, Link2, UserCheck, Users } from 'lucide-react';
+import { Calendar, GraduationCap, Link2, TrendingUp, UserCheck, Users } from 'lucide-react';
 import { sessionsApi } from '../../services/sessionsApi';
 import { studentsApi } from '../../services/studentsApi';
 import { volunteersApi } from '../../services/volunteersApi';
@@ -13,9 +13,10 @@ import {
   type StudentWithId,
 } from '../../components/assignments/SessionAssignmentsManager';
 import { StudentAssignmentsView } from '../../components/assignments/StudentAssignmentsView';
+import { StudentProgressView } from '../../components/assignments/StudentProgressView';
 
 export default function AssignmentsPage() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, volunteerId, user } = useAuth();
   const [activeTab, setActiveTab] = useState('session');
   const [selectedSessionId, setSelectedSessionId] = useState('');
 
@@ -47,6 +48,15 @@ export default function AssignmentsPage() {
   });
 
   const activeStudentsCount = students.filter((s) => s.status === 'active').length;
+
+  const currentVolunteerId =
+    volunteerId ||
+    volunteers.find(
+      (v) =>
+        v.user_id === user?.id ||
+        (user?.email && v.email?.toLowerCase() === user.email.toLowerCase()),
+    )?.id ||
+    null;
 
   const statCards = [
     {
@@ -104,7 +114,13 @@ export default function AssignmentsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-        <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
+        <TabsList
+          className={
+            isAdmin
+              ? 'grid w-full grid-cols-3 max-w-[540px]'
+              : 'grid w-full grid-cols-2 max-w-[400px]'
+          }
+        >
           <TabsTrigger value="session" className="gap-2">
             <UserCheck className="w-4 h-4" />
             By Session
@@ -113,6 +129,12 @@ export default function AssignmentsPage() {
             <GraduationCap className="w-4 h-4" />
             By Student
           </TabsTrigger>
+          {isAdmin && (
+            <TabsTrigger value="progress" className="gap-2">
+              <TrendingUp className="w-4 h-4" />
+              Student Progress
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="session" className="mt-0 focus-visible:ring-0">
@@ -124,6 +146,7 @@ export default function AssignmentsPage() {
             volunteers={volunteers}
             students={students}
             isAdmin={isAdmin}
+            currentVolunteerId={currentVolunteerId}
           />
         </TabsContent>
 
@@ -134,8 +157,15 @@ export default function AssignmentsPage() {
             students={students}
             studentsLoading={studentsLoading}
             isAdmin={isAdmin}
+            currentVolunteerId={currentVolunteerId}
           />
         </TabsContent>
+
+        {isAdmin && (
+          <TabsContent value="progress" className="mt-0 focus-visible:ring-0">
+            <StudentProgressView />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

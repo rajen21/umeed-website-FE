@@ -25,6 +25,7 @@ import {
 } from './AssignmentCells';
 import { DeleteAssignmentDialog } from './DeleteAssignmentDialog';
 import { EditAssignmentDialog } from './EditAssignmentDialog';
+import { StarRating } from './StarRating';
 import type { StudentWithId } from './SessionAssignmentsManager';
 
 interface StudentAssignmentsViewProps {
@@ -33,6 +34,7 @@ interface StudentAssignmentsViewProps {
   students: StudentWithId[];
   studentsLoading: boolean;
   isAdmin: boolean;
+  currentVolunteerId: string | null;
 }
 
 /** View and manage mentor assignments for a specific student. */
@@ -42,12 +44,17 @@ export function StudentAssignmentsView({
   students,
   studentsLoading,
   isAdmin,
+  currentVolunteerId,
 }: StudentAssignmentsViewProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [assignmentToEdit, setAssignmentToEdit] = useState<SessionAssignment | null>(null);
   const [assignmentToDelete, setAssignmentToDelete] = useState<SessionAssignment | null>(null);
+
+  const canManageAny = isAdmin || !!currentVolunteerId;
+  const canManageAssignment = (assignment: SessionAssignment) =>
+    isAdmin || (!!currentVolunteerId && assignment.volunteer_id === currentVolunteerId);
 
   const sortedStudents = useMemo(() => sortByName(students, (s) => s.full_name), [students]);
 
@@ -104,6 +111,7 @@ export function StudentAssignmentsView({
         queryKey: ['student-assignments', selectedStudentId],
       });
       queryClient.invalidateQueries({ queryKey: ['session-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignment-progress'] });
       queryClient.invalidateQueries({
         queryKey: ['student-attendance-history'],
       });
@@ -126,6 +134,7 @@ export function StudentAssignmentsView({
         queryKey: ['student-assignments', selectedStudentId],
       });
       queryClient.invalidateQueries({ queryKey: ['session-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['student-assignment-progress'] });
       queryClient.invalidateQueries({
         queryKey: ['student-attendance-history'],
       });
@@ -201,15 +210,16 @@ export function StudentAssignmentsView({
                     <TableHead>Assigned Volunteer</TableHead>
                     <TableHead className="hidden lg:table-cell">Subject &amp; Topic</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Rating</TableHead>
                     <TableHead className="hidden md:table-cell">Assigned On</TableHead>
-                    {isAdmin && <TableHead className="text-right">Actions</TableHead>}
+                    {canManageAny && <TableHead className="text-right">Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {assignmentsLoading ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 6 : 5}
+                        colSpan={canManageAny ? 7 : 6}
                         className="text-center py-8 text-muted-foreground animate-pulse"
                       >
                         Loading student assignments...
@@ -218,7 +228,7 @@ export function StudentAssignmentsView({
                   ) : !selectedStudentId ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 6 : 5}
+                        colSpan={canManageAny ? 7 : 6}
                         className="text-center py-8 text-muted-foreground"
                       >
                         Select a student to view their mentor assignments.
@@ -227,7 +237,7 @@ export function StudentAssignmentsView({
                   ) : assignments.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={isAdmin ? 6 : 5}
+                        colSpan={canManageAny ? 7 : 6}
                         className="text-center py-10 text-muted-foreground"
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
@@ -280,31 +290,48 @@ export function StudentAssignmentsView({
                             <AssignmentStatusBadge status={assignment.status} />
                           </TableCell>
 
+                          <TableCell>
+                            <StarRating
+                              value={assignment.rating ?? null}
+                              readonly={!canManageAssignment(assignment)}
+                              disabled={updateMutation.isPending}
+                              size="sm"
+                              onChange={(rating) =>
+                                updateMutation.mutate({
+                                  id: assignment.id,
+                                  payload: { rating },
+                                })
+                              }
+                            />
+                          </TableCell>
+
                           <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                             {formatAssignedDate(assignment.created_at)}
                           </TableCell>
 
-                          {isAdmin && (
+                          {canManageAny && (
                             <TableCell className="text-right">
-                              <div className="flex items-center justify-end gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  title="Edit Assignment"
-                                  onClick={() => setAssignmentToEdit(assignment)}
-                                >
-                                  <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                                  title="Remove Assignment"
-                                  onClick={() => setAssignmentToDelete(assignment)}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
+                              {canManageAssignment(assignment) && (
+                                <div className="flex items-center justify-end gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    title="Edit Assignment"
+                                    onClick={() => setAssignmentToEdit(assignment)}
+                                  >
+                                    <Pencil className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                    title="Remove Assignment"
+                                    onClick={() => setAssignmentToDelete(assignment)}
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              )}
                             </TableCell>
                           )}
                         </TableRow>
@@ -322,6 +349,7 @@ export function StudentAssignmentsView({
         assignment={assignmentToEdit}
         studentName={selectedStudent?.full_name || 'this student'}
         volunteers={sortedVolunteers}
+        isAdmin={isAdmin}
         isSaving={updateMutation.isPending}
         onOpenChange={(open) => {
           if (!open) setAssignmentToEdit(null);
