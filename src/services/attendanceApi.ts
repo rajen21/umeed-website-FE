@@ -20,6 +20,7 @@ export interface SessionAssignment {
   topic?: string | null;
   notes?: string | null;
   status?: string | null;
+  rating?: number | null;
   created_at?: string | null;
   volunteer?: { name: string | null } | null;
   student?: { full_name: string | null } | null;
@@ -41,6 +42,7 @@ export interface CreateSessionAssignmentPayload {
   topic?: string;
   notes?: string;
   status?: string;
+  rating?: number | null;
 }
 
 export interface UpdateSessionAssignmentPayload {
@@ -49,6 +51,81 @@ export interface UpdateSessionAssignmentPayload {
   topic?: string | null;
   notes?: string | null;
   status?: string | null;
+  rating?: number | null;
+}
+
+export type StudentProgressTrend = 'improving' | 'declining' | 'stable' | 'insufficient_data';
+
+export interface StudentSubjectProgress {
+  subject: string;
+  averageRating: number;
+  latestRating: number;
+  count: number;
+}
+
+export interface StudentProgressHistoryItem {
+  id: string;
+  sessionId: string | null;
+  sessionTitle: string | null;
+  sessionDate: string;
+  location: string | null;
+  volunteerId: string;
+  volunteerName: string;
+  subject: string | null;
+  topic: string | null;
+  notes: string | null;
+  status: string;
+  rating: number | null;
+}
+
+export interface StudentProgressItem {
+  studentId: string;
+  fullName: string;
+  rollNumber: string | null;
+  classGrade: string | null;
+  locationCode: string | null;
+  imageUrl: string | null;
+  totalAssignments: number;
+  ratedCount: number;
+  averageRating: number | null;
+  latestRating: number | null;
+  previousRating: number | null;
+  delta: number | null;
+  trend: StudentProgressTrend;
+  needsAttention: boolean;
+  weakestSubject: StudentSubjectProgress | null;
+  strongestSubject: StudentSubjectProgress | null;
+  subjectBreakdown: StudentSubjectProgress[];
+  history: StudentProgressHistoryItem[];
+}
+
+export interface StudentProgressResponse {
+  summary: {
+    totalStudents: number;
+    ratedStudentsCount: number;
+    overallAverageRating: number | null;
+    improvingCount: number;
+    decliningCount: number;
+    needsAttentionCount: number;
+    totalRatedSessions: number;
+  };
+  filterOptions: {
+    subjects: string[];
+    classes: string[];
+    locations: string[];
+  };
+  students: StudentProgressItem[];
+}
+
+export interface StudentProgressQuery {
+  search?: string;
+  classGrade?: string;
+  locationCode?: string;
+  subject?: string;
+  trend?: string;
+  ratingBand?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 type MarkStudentPayload = {
@@ -155,6 +232,11 @@ export const attendanceApi = {
       })
       .then((r) => r.data),
 
+  getStudentProgress: (params?: StudentProgressQuery) =>
+    apiClient
+      .get<StudentProgressResponse>('/student_attendance/assignments/progress', { params })
+      .then((r) => r.data),
+
   getAssignments: (sessionId: string) =>
     apiClient
       .get<SessionAssignment[]>(`/student_attendance/assignments/${sessionId}`)
@@ -184,6 +266,7 @@ export const attendanceApi = {
         ...(data.topic !== undefined ? { topic: data.topic } : {}),
         ...(data.notes !== undefined ? { notes: data.notes } : {}),
         ...(data.status !== undefined ? { status: data.status } : {}),
+        ...(data.rating !== undefined ? { rating: data.rating } : {}),
       })
       .then((r) => r.data),
 
@@ -196,6 +279,7 @@ export const attendanceApi = {
     topic?: string;
     notes?: string;
     status?: string;
+    rating?: number | null;
   }) =>
     apiClient
       .post<{ created: number; skipped: number; failed: number }>(
@@ -212,6 +296,7 @@ export const attendanceApi = {
           ...(data.topic !== undefined ? { topic: data.topic } : {}),
           ...(data.notes !== undefined ? { notes: data.notes } : {}),
           ...(data.status !== undefined ? { status: data.status } : {}),
+          ...(data.rating !== undefined ? { rating: data.rating } : {}),
         },
       )
       .then((r) => r.data),
@@ -224,6 +309,7 @@ export const attendanceApi = {
         ...(data.topic !== undefined ? { topic: data.topic } : {}),
         ...(data.notes !== undefined ? { notes: data.notes } : {}),
         ...(data.status !== undefined ? { status: data.status } : {}),
+        ...(data.rating !== undefined ? { rating: data.rating } : {}),
       })
       .then((r) => r.data),
 
@@ -318,6 +404,7 @@ export async function createAssignmentsForVolunteer(
     topic?: string;
     notes?: string;
     status?: string;
+    rating?: number | null;
   },
 ): Promise<{ created: number; skipped: number; failed: number }> {
   try {

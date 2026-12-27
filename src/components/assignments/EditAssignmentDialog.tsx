@@ -19,11 +19,13 @@ import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Textarea } from '../ui/textarea';
 import { ASSIGNMENT_STATUS_OPTIONS } from './AssignmentCells';
+import { StarRating } from './StarRating';
 
 interface EditAssignmentDialogProps {
   assignment: SessionAssignment | null;
   studentName: string;
   volunteers: Volunteer[];
+  isAdmin?: boolean;
   isSaving: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (id: string, payload: UpdateSessionAssignmentPayload) => void;
@@ -34,6 +36,7 @@ export function EditAssignmentDialog({
   assignment,
   studentName,
   volunteers,
+  isAdmin = true,
   isSaving,
   onOpenChange,
   onSave,
@@ -42,6 +45,7 @@ export function EditAssignmentDialog({
   const [subject, setSubject] = useState('');
   const [topic, setTopic] = useState('');
   const [status, setStatus] = useState('assigned');
+  const [rating, setRating] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
@@ -50,6 +54,7 @@ export function EditAssignmentDialog({
     setSubject(assignment.subject || '');
     setTopic(assignment.topic || '');
     setStatus(assignment.status || 'assigned');
+    setRating(assignment.rating ?? null);
     setNotes(assignment.notes || '');
   }, [assignment]);
 
@@ -61,6 +66,7 @@ export function EditAssignmentDialog({
       subject: subject.trim() || null,
       topic: topic.trim() || null,
       status,
+      rating,
       notes: notes.trim() || null,
     });
   };
@@ -79,7 +85,7 @@ export function EditAssignmentDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="edit-assignment-volunteer">Volunteer *</Label>
-            <Select value={volunteerId} onValueChange={setVolunteerId}>
+            <Select value={volunteerId} onValueChange={setVolunteerId} disabled={!isAdmin}>
               <SelectTrigger id="edit-assignment-volunteer">
                 <SelectValue placeholder="Select a volunteer" />
               </SelectTrigger>
@@ -92,6 +98,11 @@ export function EditAssignmentDialog({
                 ))}
               </SelectContent>
             </Select>
+            {!isAdmin && (
+              <p className="text-xs text-muted-foreground">
+                Volunteers can only assign students to themselves.
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -132,6 +143,13 @@ export function EditAssignmentDialog({
               placeholder="e.g. Fractions & Decimals"
               maxLength={255}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Student Rating (out of 5)</Label>
+            <div className="flex items-center justify-between rounded-md border border-input bg-background px-3 py-2">
+              <StarRating value={rating} onChange={setRating} showValue />
+            </div>
           </div>
 
           <div className="space-y-2">
